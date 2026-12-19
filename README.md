@@ -6,7 +6,8 @@ EDI project (CS-DS-A, Group 7, AY 2026-27). Risk score (0-100), volatility, max 
 
 | Part | Folder | Where it runs |
 |---|---|---|
-| Landing page + in-browser demo | `docs/` | GitHub Pages (static) |
+| App demo with sample data (same look as the real app) | `docs/` | GitHub Pages: https://lazy6170.github.io/edi-risksight/ |
+| Original landing page | `docs/landing/` | GitHub Pages: https://lazy6170.github.io/edi-risksight/landing/ |
 | Full app (FastAPI + SQLite, login, live prices, PDF/CSV) | `backend/`, `frontend/` | Your PC, or Render |
 
 GitHub Pages only serves static files, so the Python backend cannot run there.

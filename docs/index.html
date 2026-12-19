@@ -3,1197 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio risk analyzer</title>
-<meta name="claude:search" content="A dark, violet-glow fintech SaaS website with a built-in portfolio risk analyzer. Visitors pick stocks, crypto, commodities, ETFs, bonds, REITs or currencies, tune analysis options, and get volatility, drawdown, VaR, IsolationForest-flagged drops and a 0–100 risk score. Includes a Crash Simulator, dropdown menus, audience presets, pricing plans, FAQ and a log in and sign up page.">
+<title>RiskSight · Portfolio risk analysis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#03020b;--sur:#0a0913;--sur2:#141322;--line:rgba(255,255,255,.09);--ink:#f3f2f8;--mute:#a09fb3;--acc:#8b7cff;--acch:#a194ff;--lo:#34c77b;--md:#f2b33d;--hi:#ff5a5f;--head:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Geist',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.03em}
-h1{font-size:clamp(40px,6.4vw,76px);line-height:1}h2{font-size:clamp(32px,4.2vw,52px)}h3{font-size:19px;line-height:1.25}
-p{margin:0}a{color:inherit}
-.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lead{color:var(--mute);font-size:17px;max-width:62ch}
-.mono{font-family:var(--mono)}
-button,input,select{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:500;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
-.btn:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.07)}
-.btn.pri{background:var(--ink);border-color:var(--ink);color:#03020b}
-.btn.pri:hover{background:#fff}
-.btn.vio{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.vio:hover{background:var(--acch)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scroll{overflow-x:auto}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.03);font-size:14px;color:var(--mute)}
-.eyebrow b{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-weight:500;font-size:13px}
-.center{text-align:center}.center .lead{margin-inline:auto}
-
-/* nav */
-header{position:sticky;top:0;z-index:20;background:rgba(3,2,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:600;font-size:19px;text-decoration:none;letter-spacing:-.02em}
-nav>ul{display:flex;gap:2px;list-style:none;margin:0 auto;padding:4px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.02)}
-.ddb,.pl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;color:var(--mute);text-decoration:none;font-size:15px;background:none;border:0;cursor:pointer;min-height:36px}
-.ddb:hover,.pl:hover,.dd:hover .ddb,.ddb[aria-expanded=true]{color:var(--ink);background:rgba(255,255,255,.06)}
-.pl.on{color:var(--ink);background:rgba(255,255,255,.08)}
-.dd{position:relative}
-.menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:330px;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(14,13,26,.97);box-shadow:0 24px 60px -12px rgba(0,0,0,.8);display:none;z-index:30}
-.dd:hover .menu,.ddb[aria-expanded=true]+.menu{display:block}
-.dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
-.mi{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;text-decoration:none}
-.mi:hover{background:rgba(255,255,255,.06)}
-.mi svg{flex:none;margin-top:2px;padding:6px;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(139,124,255,.12);color:var(--acch)}
-.mi b{display:block;font-weight:500;font-size:15px}
-.mi small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
-.nr{display:flex;align-items:center;gap:10px}
-.cur{min-height:38px!important;width:auto!important;padding:4px 28px 4px 12px!important;border-radius:99px!important;font-size:14px!important;background-color:rgba(255,255,255,.04)!important}
-.li{padding:8px 10px;color:var(--ink);text-decoration:none;font-size:15px}
-.li:hover{color:#fff}
-.acct{position:relative}
-.av2{width:40px;height:40px;border-radius:50%;border:1px solid rgba(139,124,255,.6);background:rgba(139,124,255,.2);color:#fff;font-weight:600;cursor:pointer}
-.am{left:auto;right:0;transform:none;width:220px}
-.am p{padding:8px 12px;color:var(--mute);font-size:14px;margin:0;overflow:hidden;text-overflow:ellipsis}
-.mi2{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:none;border:0;cursor:pointer;text-decoration:none;font-size:15px}
-.mi2:hover{background:rgba(255,255,255,.06)}
-.av2[aria-expanded=true]+.am{display:block}
-.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;place-items:center}
-.mob{border-top:1px solid var(--line);padding:8px max(5vw,16px) 20px;max-height:75vh;overflow-y:auto}
-.mob a{display:block;padding:11px 0;text-decoration:none;font-size:16px;border-bottom:1px solid rgba(255,255,255,.05)}
-.mob .mt{margin:16px 0 4px;font-size:13px;color:var(--mute)}
-@media(max-width:1060px){nav>ul{display:none}.burger{display:grid}.nr{margin-left:auto}}
-@media(max-width:560px){.cur,.li{display:none}}
-
-/* hero */
-.herob{position:relative;overflow:hidden;background:radial-gradient(60% 55% at 50% 0%,rgba(139,124,255,.34),rgba(139,124,255,.06) 55%,transparent 75%),var(--bg)}
-.herob::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(70% 60% at 50% 20%,#000,transparent);pointer-events:none}
-.hero{position:relative;text-align:center;padding-top:clamp(24px,4vw,56px)}
-.hero h1{margin:26px auto 0;max-width:15ch}
-.hero .lead{margin:24px auto 34px;font-size:18px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.note{margin-top:16px;font-size:14px;color:var(--mute)}
-.mock{position:relative;margin:clamp(40px,6vw,72px) auto 0;max-width:1080px;text-align:left;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:linear-gradient(180deg,rgba(20,19,34,.95),rgba(10,9,19,.95));box-shadow:0 0 0 6px rgba(255,255,255,.025),0 40px 120px -20px rgba(139,124,255,.35)}
-.mbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
-.mbar i{width:11px;height:11px;border-radius:50%;background:#2a2838}
-.mbar span{margin-left:10px}
-.mbody{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:380px}
-.mside{border-right:1px solid var(--line);padding:16px}
-.mside h4{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
-.mh{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;font-size:14px}
-.mh:nth-child(2){background:rgba(255,255,255,.05)}
-.mh b{font-family:var(--mono);font-weight:500}
-.mh span{font-family:var(--mono);color:var(--mute)}
-.mmain{padding:20px}
-.pv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.pv-top small{color:var(--mute);font-size:13px}
-.pv-score{font-family:var(--head);font-size:48px;font-weight:600;line-height:1;letter-spacing:-.03em}
-.chip{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
-#mini{width:100%;height:200px;display:block;margin-top:14px}
-.pv-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
-.pv-row div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.pv-row small{display:block;color:var(--mute);font-size:13px}
-.pv-row b{font-family:var(--mono);font-weight:500;font-size:16px}
-@media(max-width:760px){.mbody{grid-template-columns:minmax(0,1fr)}.mside{display:none}.pv-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.logos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:48px;color:var(--mute);font-size:15px}
-.logos span{opacity:.75}
-
-/* features */
-.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
-@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr)}}
-.feat{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));text-decoration:none;transition:border-color .2s}
-.feat:hover{border-color:rgba(139,124,255,.5)}
-.feat .vis{height:120px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;padding:12px}
-.feat p{color:var(--mute);font-size:15px}
-.feat .go{margin-top:auto;font-size:14px;color:var(--acch)}
-.tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.tchips span{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04)}
-
-/* steps, faq, cta */
-.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
-@media(max-width:800px){.steps3{grid-template-columns:minmax(0,1fr)}}
-.s3{padding:26px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02)}
-.s3 .num{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(139,124,255,.6);color:var(--acch);font-family:var(--mono);margin-bottom:18px}
-.s3 p{color:var(--mute);font-size:15px;margin-top:8px}
-.faq{max-width:820px;margin:40px auto 0}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;font-size:18px;font-weight:500;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:24px;color:var(--mute);transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{color:var(--mute);padding:0 0 20px;max-width:68ch}
-.ctab{position:relative;text-align:center;border:1px solid var(--line);border-radius:28px;padding:clamp(40px,7vw,88px) 24px;background:radial-gradient(60% 80% at 50% 100%,rgba(139,124,255,.35),transparent 70%),rgba(255,255,255,.02)}
-.ctab .lead{margin:18px auto 30px}
-
-/* analyzer */
-#analyze{background:none}
-.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px}
-.app{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:20px;padding:20px}
-.card h3{margin-bottom:4px}
-.card .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
-label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px;font-weight:500}
-input[type=text],input[type=number],select{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:var(--sur2);border:1px solid var(--line);border-radius:9px}
-input:focus,select:focus{border-color:var(--acc);outline:none}
-.hold{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;gap:8px;margin-bottom:8px;align-items:start}
-.tk small{display:block;font-size:13px;color:var(--mute);padding:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hold>input,.hold>.x{height:44px}
-input[type=search]{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:var(--sur2);border:1px solid var(--line);border-radius:9px}
-.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:thin}
-.cats button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);background:transparent;border-radius:99px;cursor:pointer;font-size:14px;color:var(--mute);white-space:nowrap}
-.cats button[aria-selected=true]{border-color:var(--acc);color:#fff;background:rgba(139,124,255,.16)}
-.list{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--sur2)}
-.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
-.opt:last-child{border-bottom:0}
-.opt:hover{background:#222733}
-.opt b{font-family:var(--mono);font-weight:500;font-size:14px}
-.opt span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opt em{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 8px;white-space:nowrap}
-.opt.in em{color:var(--lo);border-color:var(--lo)}
-.list p{padding:14px;font-size:14px;color:var(--mute)}
-.hold input{font-family:var(--mono);text-transform:uppercase}
-.x{min-height:44px;border:1px solid var(--line);background:var(--sur2);border-radius:9px;cursor:pointer;color:var(--mute);font-size:20px;line-height:1}
-.x:hover{color:var(--hi);border-color:var(--hi)}
-.wsum{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px 0 4px}
-.wsum b.bad{color:var(--md)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.seg button{min-height:44px;border:1px solid var(--line);background:var(--sur2);border-radius:9px;cursor:pointer;font-weight:600}
-.seg button[aria-pressed=true]{border-color:var(--acc);color:#fff;background:rgba(139,124,255,.16)}
-.presets{display:flex;flex-wrap:wrap;gap:6px}
-.presets button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;border-radius:99px;cursor:pointer;font-size:14px;color:var(--mute)}
-.presets button:hover{color:var(--ink);border-color:#3a414d}
-.run{width:100%;margin-top:18px}
-.adv{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;background:rgba(255,255,255,.02)}
-.adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
-.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a09fb3 50%),linear-gradient(135deg,#a09fb3 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px!important}
-.err{color:var(--hi);font-size:14px;margin-top:10px;min-height:1em}
-.src{font-size:13px;color:var(--mute);margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.src input[type=file]{font-size:14px;margin-top:8px;max-width:100%}
-.linkbtn{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-decoration:underline;font-size:13px}
-pre{background:var(--sur2);border-radius:9px;padding:10px 12px;font:13px/1.5 var(--mono);overflow-x:auto;margin:8px 0 6px;white-space:pre}
-
-.res{display:grid;gap:20px}
-.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px}
-@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
-.gauge{text-align:center}
-.gauge svg{width:100%;max-width:240px;display:block;margin:0 auto}
-.gauge .band-l{font-family:var(--head);font-size:22px;font-weight:700;margin-top:2px}
-.gauge p{color:var(--mute);font-size:14px;margin-top:6px}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{background:var(--sur2);border-radius:12px;padding:16px}
-.tile small{display:block;color:var(--mute);font-size:14px}
-.tile b{display:block;font-family:var(--head);font-size:clamp(26px,3vw,34px);line-height:1.15;margin:4px 0 2px}
-.tile span{font-size:13px;color:var(--mute)}
-.chart-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
-.toggles{display:flex;flex-wrap:wrap;gap:6px}
-.toggles button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:99px;cursor:pointer;font:13px var(--mono);color:var(--mute)}
-.toggles button i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.toggles button[aria-pressed=true]{color:var(--ink);border-color:#3a414d;background:var(--sur2)}
-.cw{position:relative}
-#pc{width:100%;height:360px;display:block;touch-action:pan-y}
-#dd{width:100%;height:auto;min-height:170px;flex:1;display:block}
-.ddc{display:flex;flex-direction:column}
-.tip{position:absolute;pointer-events:none;background:#0d0f14f0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;min-width:150px;display:none;z-index:2}
-.tip div{display:flex;justify-content:space-between;gap:14px;font-family:var(--mono)}
-.tip .d{font-family:inherit;color:var(--mute);margin-bottom:4px}
-.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
-.key i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hi);margin-right:6px;vertical-align:-1px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.hm{display:grid;gap:3px;font-size:13px;min-width:280px}
-.hm div{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:5px;font-family:var(--mono)}
-.hm .h{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:flex-start;padding-left:2px}
-.hm .ch{justify-content:center;padding:0}
-.div-note{font-size:14px;color:var(--mute);margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-family:inherit!important;text-align:left;font-weight:600;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
-td{padding:10px;border-bottom:1px solid var(--line)}
-td.n,th.n{text-align:right;font-family:var(--mono)}
-td.t{font-family:var(--mono);font-weight:500}
-.bar{height:6px;background:var(--sur2);border-radius:3px;margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:#8a94a3;border-radius:3px}
-.demo{font-size:13px;color:var(--mute)}
-
-/* app shell */
-.shell{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid rgba(255,255,255,.12);border-radius:24px;background:#07060f;overflow:hidden;box-shadow:0 40px 120px -40px rgba(139,124,255,.35)}
-.side{display:flex;flex-direction:column;gap:2px;padding:20px 14px;border-right:1px solid var(--line);background:rgba(255,255,255,.015)}
-.sg{font-size:13px;color:var(--mute);margin:6px 10px 8px}
-.sg:not(:first-child){margin-top:22px}
-.sv{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:10px;border:0;background:none;color:#c9c7da;text-decoration:none;font-size:15px;cursor:pointer;text-align:left;width:100%}
-.sv:hover{background:rgba(255,255,255,.05);color:var(--ink)}
-.sv[aria-selected=true]{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.sv em{margin-left:auto;font-style:normal;font-size:12px;min-width:22px;padding:1px 7px;border-radius:99px;background:rgba(255,90,95,.18);color:#ff9a9d;text-align:center}
-.sv em:empty{display:none}
-.sfoot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:14px}
-.sfoot .av2{flex:none;width:34px;height:34px;font-size:14px}
-.sfoot small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vw{padding:20px;min-width:0}
-.view{display:grid;gap:16px}
-.view[hidden]{display:none}
-@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.sg,.sfoot{display:none}.sv{width:auto;flex:none}.vw{padding:12px}}
-.dtop{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
-@media(max-width:1100px){.dtop{grid-template-columns:minmax(0,1fr)}}
-.mut{color:var(--mute)}
-.bal{display:flex;flex-direction:column;gap:12px}
-.bigv{display:flex;align-items:center;gap:12px}
-.bigv b{font-family:var(--head);font-size:clamp(32px,3.4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
-.dd2{position:relative}
-.circ{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer}
-.pmenu,.fpop{position:absolute;top:calc(100% + 8px);left:0;z-index:15;display:none;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#0e0d1a;box-shadow:0 20px 50px -10px rgba(0,0,0,.8)}
-.pmenu{width:170px}
-.pmenu button{display:block;width:100%;text-align:left;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;cursor:pointer}
-.pmenu button:hover,.pmenu button[aria-pressed=true]{background:rgba(255,255,255,.07)}
-[aria-expanded=true]+.pmenu,[aria-expanded=true]+.fpop{display:block}
-.upd{align-self:flex-start;font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:#c9c7da}
-.chg{font-size:15px;color:var(--mute)}
-.bact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.btn.sm{min-height:40px;padding:0 14px;border-radius:10px;font-size:14px;gap:6px}
-.btn.sq{width:40px;padding:0}
-.ctabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;flex-wrap:wrap}
-.ctabs button{min-height:34px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer;font-size:14px}
-.ctabs button[aria-selected=true]{background:rgba(255,255,255,.09);color:var(--ink)}
-#dc{width:100%;height:230px;display:block;touch-action:pan-y}
-.atool{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
-.atl{display:flex;gap:8px;align-items:center}
-#aq{min-height:40px;width:220px;padding:6px 12px;font-size:16px}
-#fBtn em{font-style:normal;font-size:12px;padding:0 7px;border-radius:99px;background:var(--acc);color:#fff}
-#fBtn em:empty{display:none}
-.fpop{width:300px;padding:14px}
-.fl{font-size:13px;color:var(--mute);margin:10px 0 6px}
-.fl:first-child{margin-top:0}
-.seg4{display:flex;flex-wrap:wrap;gap:4px}
-.seg4 button,.ftypes button{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font-size:13px;color:var(--mute)}
-.seg4 button[aria-pressed=true],.ftypes button[aria-pressed=true]{border-color:var(--acc);color:#fff;background:rgba(139,124,255,.18)}
-.ftypes{display:flex;flex-wrap:wrap;gap:4px}
-.selbar{display:flex;align-items:center;gap:10px;font-size:14px}
-#aInfo{margin-left:auto}
-.atab{font-size:14px;min-width:760px}
-.atab th{padding:10px 12px;border:1px solid var(--line);border-width:1px 0;font-weight:500;color:#c9c7da;white-space:nowrap}
-.atab th button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center}
-.atab td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-.atab th+th,.atab td+td{border-left:1px solid var(--line)}
-.atab tr:hover td{background:rgba(255,255,255,.025)}
-.atab tr.sel td{background:rgba(139,124,255,.08)}
-.atab input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0;vertical-align:middle}
-.mv{display:flex;align-items:center;gap:8px}
-.arw{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px}
-.arw.u{background:rgba(52,199,123,.16);color:#5fe09a}
-.arw.d{background:rgba(255,90,95,.16);color:#ff8a8d}
-.tg{font-size:12px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:#d9d7e8}
-.tg.fl2{background:rgba(255,90,95,.16);color:#ff9a9d}
-.cp{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.07);color:#e6e4f2}
-.cp i{width:6px;height:6px;border-radius:50%}
-.atab td.n{text-align:right;font-family:var(--mono)}
-.pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute)}
-.pager div{display:flex;gap:8px}
-.rep{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);font-size:15px;line-height:1.7}
-.rep p+p{margin-top:10px}
-.rep ul{margin:10px 0 0;padding-left:20px}
-.crow{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 0;font-size:14px}
-.crow .t{font-family:var(--mono)}
-.crow .n{text-align:right;font-family:var(--mono);color:var(--mute)}
-.crow .bar{height:10px;margin:0;position:relative}
-.crow .bar b{position:absolute;top:0;bottom:0;left:0;border-radius:3px;background:rgba(255,255,255,.2)}
-.crow .bar i{position:relative;background:var(--acc)}
-/* who, pricing, auth */
-.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:48px}
-@media(max-width:1000px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}}
-.wc{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
-.wc p{color:var(--mute);font-size:15px}
-.wc ul,.plan ul{list-style:none;padding:0;margin:4px 0 12px;font-size:14px;display:grid;gap:8px}
-.wc li::before,.plan li::before{content:"✓";color:var(--acch);margin-right:8px}
-.wc .btn{margin-top:auto}
-.bill{display:inline-flex;gap:4px;padding:4px;margin-top:28px;border:1px solid var(--line);border-radius:99px}
-.bill button{min-height:40px;padding:0 18px;border-radius:99px;border:0;background:none;color:var(--mute);cursor:pointer}
-.bill button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
-.bill span{font-size:12px;color:var(--acch);margin-left:4px}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
-@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
-.plan{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.02)}
-.plan.hot{border-color:rgba(139,124,255,.6);background:radial-gradient(80% 60% at 50% 0%,rgba(139,124,255,.22),transparent),rgba(255,255,255,.03)}
-.plan .tag{position:absolute;top:18px;right:18px;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff}
-.pr{display:flex;align-items:baseline;gap:4px;margin:10px 0 4px}
-.pr b{font-family:var(--head);font-size:44px;font-weight:600;letter-spacing:-.03em}
-.plan>p{color:var(--mute);font-size:15px}
-.plan>p.pr{color:var(--ink)}.pr .per{color:var(--mute);font-size:15px}
-.plan .btn{margin-top:auto}
-#auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#auth[hidden]{display:none}
-.aform{display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:28px max(5vw,16px)}
-.abox{width:100%;max-width:420px;margin:0 auto}
-.atabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;margin-bottom:28px}
-.atabs a{padding:8px 18px;border-radius:99px;text-decoration:none;color:var(--mute);font-size:15px}
-.atabs a.on{background:rgba(255,255,255,.1);color:var(--ink)}
-.lrow{display:flex;justify-content:space-between;align-items:center}
-.lrow label{margin-top:14px}
-.lrow .linkbtn{margin-top:14px;font-size:13px}
-.pw{position:relative}
-.pw input{padding-right:70px}
-.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:var(--mute);cursor:pointer;font-size:13px}
-input[type=email],input[type=password]{width:100%;min-height:46px;padding:8px 14px;font-size:16px;background:var(--sur2);border:1px solid var(--line);border-radius:12px}
-.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
-.meter i{height:4px;border-radius:2px;background:rgba(255,255,255,.1)}
-.hint{font-size:13px;color:var(--mute);margin-top:6px;min-height:1em}
-.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px;margin-top:14px;cursor:pointer}
-.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--acc);flex:none}
-.aswitch{margin-top:18px;font-size:15px;color:var(--mute)}
-.aswitch a{color:var(--acch)}
-.anote{margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
-.aside{position:relative;overflow:hidden;display:flex;align-items:center;padding:48px;border-left:1px solid var(--line);background:radial-gradient(70% 60% at 70% 20%,rgba(139,124,255,.45),transparent 70%),radial-gradient(50% 50% at 20% 90%,rgba(91,75,214,.35),transparent 70%),#07061a}
-.aside::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent)}
-.aquote{position:relative;max-width:480px}
-.acard{margin-top:32px;padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:rgba(10,9,24,.7);backdrop-filter:blur(8px)}
-@media(max-width:860px){#auth{grid-template-columns:minmax(0,1fr)}.aside{display:none}}
-/* stress */
-.scen{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}
-.scen button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--sur);border-radius:10px;cursor:pointer;font-weight:600}
-.scen button[aria-pressed=true]{border-color:var(--acc);background:rgba(139,124,255,.16);color:#fff}
-.st{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:stretch}
-@media(max-width:900px){.st{grid-template-columns:minmax(0,1fr)}}
-.sl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center;margin-top:12px}
-.sl label{margin:0;color:var(--ink);font-size:14px}
-.sl output{font:14px var(--mono);text-align:right}
-.sl input{grid-column:1/-1}
-.sl.off label,.sl.off output{color:var(--mute)}
-input[type=range]{width:100%;height:28px;accent-color:var(--acc);margin:0}
-.sres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.sres div{background:var(--sur2);border-radius:12px;padding:14px}
-.sres small{display:block;color:var(--mute);font-size:13px}
-.sres b{display:block;font-family:var(--head);font-size:clamp(20px,2.6vw,30px);line-height:1.2;margin-top:4px}
-@media(max-width:560px){.sres{grid-template-columns:minmax(0,1fr)}}
-.srow{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.srow:last-child{border-bottom:0}
-.srow .t{font-family:var(--mono)}
-.srow .t small{display:block;font:12px 'Geist',sans-serif;color:var(--mute)}
-.srow .n{text-align:right;font-family:var(--mono)}
-.track{position:relative;height:14px;background:var(--sur2);border-radius:4px}
-.track i{position:absolute;top:0;bottom:0;border-radius:4px}
-.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#4a525e}
-@media(max-width:520px){.srow{grid-template-columns:80px minmax(0,1fr) 92px;font-size:13px}}
-.wsl{display:grid;grid-template-columns:170px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:15px}
-.wsl output{font-family:var(--mono);text-align:right}
-@media(max-width:520px){.wsl{grid-template-columns:minmax(0,1fr) 52px}.wsl input{grid-column:1/-1;order:3}}
-.livescore{display:flex;align-items:baseline;gap:12px;margin-top:20px;font-size:15px;color:var(--mute)}
-.livescore b{font-family:var(--head);font-size:34px;color:var(--ink)}
-/* metrics */
-#metrics{background:none}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
-@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}}
-.m{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:24px}
-.m h3{margin-bottom:8px}
-.m p{color:var(--mute);font-size:15px}
-.m code{display:block;margin-top:14px;padding:10px 12px;background:var(--sur2);border-radius:9px;font:13px/1.5 var(--mono);color:#dfe4ea;overflow-x:auto;white-space:nowrap}
-.scale{margin-top:40px}
-.scale-bar{display:grid;grid-template-columns:35fr 30fr 35fr;height:56px;border-radius:12px;overflow:hidden;font-weight:600}
-.scale-bar div{display:flex;align-items:center;padding:0 16px;color:#0a0c10}
-.scale-n{display:grid;grid-template-columns:35fr 30fr 35fr;font:13px var(--mono);color:var(--mute);margin-top:6px}
-.wts{display:grid;gap:10px;margin-top:20px;max-width:640px}
-.wts div{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:15px}
-.wts .bar{height:10px;margin:0}
-.wts .bar i{background:var(--ink)}
-
-footer{border-top:1px solid var(--line);padding:56px max(5vw,16px) 28px;color:var(--mute);font-size:15px}
-.fgrid{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:32px}
-@media(max-width:760px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fgrid h4{margin:0 0 12px;color:var(--ink);font-size:15px;font-weight:500}
-.fgrid div>a:not(.logo){display:block;padding:5px 0;text-decoration:none}
-.fgrid a:hover{color:var(--ink)}
-.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
-.fbot p{max-width:70ch}
-@media(max-width:600px){table{font-size:13px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-family:'Geist',sans-serif}.stk td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stk td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%236d5bff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-<header id="hdr">
-  <nav aria-label="Main">
-    <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a194ff"/><stop offset="1" stop-color="#5b4bd6"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lg)"/><path d="M6 19 L11 13 L15 17 L19 10 L24 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RiskSight</a>
-    <ul id="menus">
-      <li class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="m0">Product<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="menu" id="m0"><a href="#analyze" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-5 3 3 4-7 3 4" /></svg><span><b>Portfolio analyzer</b><small>Score, charts and flagged drops</small></span></a><a href="#scenarios" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h4M9 3v5l-5 8a1.5 1.5 0 0 0 1.3 2h9.4A1.5 1.5 0 0 0 16 16l-5-8V3"/></svg><span><b>Crash Simulator</b><small>Replay 2008, COVID and more on your holdings</small></span></a><a href="#metrics" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg><span><b>Risk metrics</b><small>Volatility, drawdown, VaR and weights</small></span></a><a href="#features" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg><span><b>All features</b><small>Everything in one place</small></span></a></div></li><li class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="m1">Solutions<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="menu" id="m1"><a href="#who" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l8-4 8 4-8 4z"/><path d="M5 10v4c3 2 7 2 10 0v-4"/></svg><span><b>Students and learners</b><small>Learn risk with real-looking portfolios</small></span></a><a href="#who" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3 17c1.5-3.5 12.5-3.5 14 0"/></svg><span><b>Retail investors</b><small>Check your stocks, funds and gold</small></span></a><a href="#who" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="10" rx="2"/><path d="M7 6V4h6v2"/></svg><span><b>Financial advisors</b><small>Compare client mixes side by side</small></span></a><a href="#who" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 8h3a1.5 1.5 0 0 1 0 3H8h3.5a1.5 1.5 0 0 1 0 3H8V7"/></svg><span><b>Crypto traders</b><small>See how hard your coins can fall</small></span></a></div></li><li class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="m2">Resources<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="menu" id="m2"><a href="#metrics" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h5a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4z"/><path d="M16 4h-5a2 2 0 0 0-2 2"/><path d="M16 4v11h-5"/></svg><span><b>Methodology</b><small>How every number is calculated</small></span></a><a href="#steps" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h4v-4h4V8h4V4h2"/></svg><span><b>Get started</b><small>Three steps to your risk score</small></span></a><a href="#faq" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.6M10 14h.01"/></svg><span><b>FAQ</b><small>Common questions answered</small></span></a><a href="https://github.com/ranaroussi/yfinance" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg><span><b>yfinance guide</b><small>Download real price history</small></span></a><a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html" class="mi"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4" r="2"/><circle cx="5" cy="15" r="2"/><circle cx="15" cy="15" r="2"/><path d="M10 6v3M10 9l-5 4M10 9l5 4"/></svg><span><b>IsolationForest docs</b><small>The model behind drop detection</small></span></a></div></li>
-      <li><a href="#pricing" class="pl">Pricing</a></li>
-    </ul>
-    <div class="nr">
-      <select id="navCur" aria-label="Currency" class="cur"><option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select>
-      <a href="#login" class="li" id="navLogin">Log in</a>
-      <a class="btn pri" href="#signup" id="navSign" style="min-height:40px">Sign up</a>
-      <div class="acct" id="acct" hidden><button type="button" class="av2" id="avBtn" aria-expanded="false" aria-label="Account menu"></button><div class="menu am" id="am"><p id="amName"></p><a href="#analyze" class="mi2">My dashboard</a><button type="button" class="mi2" id="signOut">Sign out</button></div></div>
-      <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    </div>
-  </nav>
-  <div class="mob" id="mob" hidden><p class="mt">Product</p><a href="#analyze">Portfolio analyzer</a><a href="#scenarios">Crash Simulator</a><a href="#metrics">Risk metrics</a><a href="#features">All features</a><p class="mt">Solutions</p><a href="#who">Students and learners</a><a href="#who">Retail investors</a><a href="#who">Financial advisors</a><a href="#who">Crypto traders</a><p class="mt">Resources</p><a href="#metrics">Methodology</a><a href="#steps">Get started</a><a href="#faq">FAQ</a><a href="https://github.com/ranaroussi/yfinance">yfinance guide</a><a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html">IsolationForest docs</a><p class="mt">More</p><a href="#pricing">Pricing</a><a href="#login">Log in</a><a href="#signup">Sign up</a></div>
-</header>
+<!-- 1) Session check: shown first, so the dashboard never flashes before we know who is signed in -->
+<div class="boot" id="boot" role="status"><span class="spin" aria-hidden="true"></span>Checking your session…</div>
 
-<main id="top">
-<section class="band herob">
-  <div class="wrap hero">
-    <span class="eyebrow"><b>AI</b>IsolationForest crash-day detection</span>
-    <h1>Portfolio risk, shaped around what you own</h1>
-    <p class="lead">Mix stocks, crypto, commodities, ETFs, bonds, REITs and currencies. Get volatility, drawdown, Value-at-Risk, flagged abnormal drops and one 0–100 risk score.</p>
-    <div class="ctas">
-      <a class="btn vio" href="#analyze">Analyze my portfolio</a>
-      <a class="btn" href="#scenarios">Open Crash Simulator</a>
+<!-- 2) Public homepage + sign in / create account (Google or email and password) -->
+<main class="landing" id="login" hidden>
+  <header class="lnav">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#6d5bff"/><path d="M6 19l5-6 4 4 4-7 5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RiskSight</div>
+    <nav class="lnav-links" aria-label="Homepage">
+      <button class="linklike" data-scroll="features">Features</button>
+      <button class="linklike" data-scroll="about">About</button>
+    </nav>
+    <div class="lnav-cta">
+      <button class="btn" data-auth="signin">Sign in</button>
+      <button class="btn pri" data-auth="signup">Create account</button>
     </div>
-    <p class="note"><span id="nAssets">150+</span> <span id="nClasses">assets</span> · runs in your browser · no sign-up</p>
+  </header>
 
-    <div class="mock" aria-label="Live dashboard preview">
-      <div class="mbar"><i></i><i></i><i></i><span>RiskSight · Dashboard</span></div>
-      <div class="mbody">
-        <div class="mside"><h4>Holdings</h4><div id="mHold"></div><h4 style="margin-top:18px">Latest flagged drops</h4><div id="mAn"></div></div>
-        <div class="mmain">
-          <div class="pv-top">
-            <div><small id="pvName">Sample portfolio · 3 years</small><div class="pv-score"><span id="pvScore">–</span><span style="font-size:20px;color:var(--mute)"> / 100</span></div></div>
-            <span class="chip" id="pvChip">–</span>
-          </div>
-          <svg id="mini" role="img" aria-label="Portfolio value with flagged abnormal drops"></svg>
-          <div class="pv-row">
-            <div><small>Volatility</small><b id="pvVol">–</b></div>
-            <div><small>Max drawdown</small><b id="pvMdd">–</b></div>
-            <div><small>Daily VaR</small><b id="pvVar">–</b></div>
-            <div><small>Abnormal drops</small><b id="pvAn">–</b></div>
-          </div>
+  <section class="hero">
+    <div class="hero-copy split-info">
+      <span class="pill">AI-based portfolio risk analysis · NSE and BSE</span>
+      <h1>Know how risky your portfolio really is, before the market tells you.</h1>
+      <p class="lead">RiskSight reads years of price history for your stocks, ETFs and indices, measures their volatility, spots unusual price drops with machine learning and turns it all into one clear risk score.</p>
+      <div class="hero-btns">
+        <button class="btn pri lg" data-auth="signup">Get started free</button>
+        <button class="btn lg" data-scroll="features">See what it measures</button>
+      </div>
+      <div class="preview" aria-label="Example of the RiskSight dashboard (sample numbers)">
+        <div class="preview-h"><span>Portfolio risk</span><span class="chip">Example</span></div>
+        <div class="preview-body">
+          <svg class="gauge" viewBox="0 0 120 70" aria-hidden="true">
+            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="91"/>
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#3ccf86"/><stop offset=".6" stop-color="#f5b544"/><stop offset="1" stop-color="#ff6369"/></linearGradient></defs>
+            <text x="60" y="56" text-anchor="middle" class="gauge-n">42</text>
+          </svg>
+          <div class="preview-score"><b>Medium risk</b><span>Score 42 of 100</span></div>
+        </div>
+        <svg class="preview-spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="sf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(109,91,255,.35)"/><stop offset="1" stop-color="rgba(109,91,255,0)"/></linearGradient></defs>
+          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12 L300 60 L0 60Z" fill="url(#sf)"/>
+          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12" fill="none" stroke="#6d5bff" stroke-width="2"/>
+          <circle cx="200" cy="38" r="4" fill="#ff6369"/>
+        </svg>
+        <div class="preview-metrics">
+          <div><span>Volatility</span><b class="mono">18.4%</b></div>
+          <div><span>95% VaR</span><b class="mono">−1.9%</b></div>
+          <div><span>Max drawdown</span><b class="mono">−14.2%</b></div>
         </div>
       </div>
+      <ul class="hero-points">
+        <li>Track NSE and BSE stocks, ETFs, gold and indices in rupees</li>
+        <li>Machine learning flags unusual price drops, like the red dot above</li>
+        <li>Your portfolios stay private to your account</li>
+      </ul>
     </div>
-    <div class="logos" aria-label="Asset types covered"><span>US stocks</span><span>NSE stocks</span><span>Crypto</span><span>Gold and commodities</span><span>ETFs</span><span>Bonds</span><span>REITs</span><span>Currencies</span></div>
-  </div>
-</section>
 
-<section class="band" id="features">
-  <div class="wrap center">
-    <h2>Everything you need to see risk clearly</h2>
-    <p class="lead" style="margin-top:16px">Six tools in one page, each built on the same historical-price pipeline.</p>
-    <div class="bento" style="text-align:left">
-      <a class="feat" href="#analyze"><div class="vis"><div class="tchips" id="fTypes"></div></div><h3>Every asset class</h3><p>Search 150+ symbols across nine types, or add any Yahoo Finance symbol.</p><span class="go">Pick assets →</span></a>
-      <a class="feat" href="#analyze"><div class="vis"><svg viewBox="0 0 200 90" width="100%" height="100%" aria-hidden="true"><g fill="#a09fb3" opacity=".7"><circle cx="70" cy="40" r="3"/><circle cx="82" cy="46" r="3"/><circle cx="90" cy="38" r="3"/><circle cx="76" cy="52" r="3"/><circle cx="98" cy="48" r="3"/><circle cx="86" cy="30" r="3"/><circle cx="104" cy="40" r="3"/><circle cx="94" cy="56" r="3"/><circle cx="110" cy="50" r="3"/></g><circle cx="160" cy="78" r="6" fill="#ff5a5f"/><circle cx="30" cy="14" r="4" fill="#a09fb3" opacity=".7"/><path d="M160 78 L120 56" stroke="#ff5a5f" stroke-dasharray="3 3"/></svg></div><h3>Crash-day detection</h3><p>IsolationForest isolates days whose return and volatility are unusual, then flags the falls.</p><span class="go">See flagged drops →</span></a>
-      <a class="feat" href="#metrics"><div class="vis"><svg viewBox="0 0 200 90" width="100%" height="100%" aria-hidden="true"><path d="M0 30 L30 22 L55 34 L80 20 L100 50 L120 76 L145 60 L170 66 L200 44" fill="none" stroke="#f3f2f8" stroke-width="2"/><path d="M80 20 H200" stroke="#a09fb3" stroke-dasharray="3 4"/><path d="M120 20 V76" stroke="#ff5a5f" stroke-width="2"/></svg></div><h3>Downside metrics</h3><p>Annualized volatility, maximum drawdown and historical VaR at 90, 95 or 99% confidence.</p><span class="go">How they work →</span></a>
-      <a class="feat" href="#analyze"><div class="vis"><svg viewBox="0 0 120 90" width="60%" height="100%" aria-hidden="true"><rect x="10" y="5" width="32" height="24" rx="4" fill="#ff5a5f"/><rect x="45" y="5" width="32" height="24" rx="4" fill="#ff5a5f" opacity=".5"/><rect x="80" y="5" width="32" height="24" rx="4" fill="#34c77b" opacity=".4"/><rect x="10" y="32" width="32" height="24" rx="4" fill="#ff5a5f" opacity=".5"/><rect x="45" y="32" width="32" height="24" rx="4" fill="#ff5a5f"/><rect x="80" y="32" width="32" height="24" rx="4" fill="#ff5a5f" opacity=".2"/><rect x="10" y="59" width="32" height="24" rx="4" fill="#34c77b" opacity=".4"/><rect x="45" y="59" width="32" height="24" rx="4" fill="#ff5a5f" opacity=".2"/><rect x="80" y="59" width="32" height="24" rx="4" fill="#ff5a5f"/></svg></div><h3>Diversification check</h3><p>A correlation heatmap shows which holdings tend to fall together.</p><span class="go">View heatmap →</span></a>
-      <a class="feat" href="#scenarios"><div class="vis"><svg viewBox="0 0 200 90" width="100%" height="100%" aria-hidden="true"><path d="M100 4 V86" stroke="#4a4860"/><rect x="40" y="10" width="60" height="12" rx="3" fill="#ff5a5f"/><rect x="62" y="28" width="38" height="12" rx="3" fill="#ff5a5f"/><rect x="100" y="46" width="30" height="12" rx="3" fill="#34c77b"/><rect x="80" y="64" width="20" height="12" rx="3" fill="#ff5a5f"/></svg></div><h3>Crash Simulator</h3><p>Replay 2008, COVID, crypto winter, rate and oil shocks, or set your own moves.</p><span class="go">Run a simulation →</span></a>
-      <a class="feat" href="#analyze"><div class="vis"><pre style="margin:0;background:none;font-size:12px;color:#c9c7da">Date,RELIANCE.NS,BTC-USD
-2026-12-10,1312.4,98112
-2026-12-11,1298.0,96340</pre></div><h3>Bring your own data</h3><p>Export real prices with one line of yfinance and upload the CSV.</p><span class="go">Upload prices →</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="analyze">
-  <div class="wrap">
-    <div class="shead">
-      <div>
-        <h2>Your risk dashboard</h2>
-        <p class="lead" style="margin-top:12px">Use the sidebar to switch between your dashboard, holdings, analytics, alerts and reports. Everything updates as you change your portfolio.</p>
+    <div class="login-card" id="authCard">
+      <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+        <button role="tab" id="tabSignin" aria-selected="true" data-mode="signin">Sign in</button>
+        <button role="tab" id="tabSignup" aria-selected="false" data-mode="signup">Create account</button>
       </div>
-      <p class="demo" id="srcNote">Prices shown are simulated demo data. Upload a CSV for real prices.</p>
-    </div>
-    <div class="shell">
-      <aside class="side" role="tablist" aria-label="Dashboard views">
-        <p class="sg">General</p>
-        <button type="button" class="sv" data-v="dash" role="tab" aria-selected="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg><span>Dashboard</span></button><button type="button" class="sv" data-v="hold" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9"/></svg><span>Holdings</span></button><button type="button" class="sv" data-v="ana" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16V9M8 16V4M13 16v-6M17 16V7"/></svg><span>Analytics</span></button><button type="button" class="sv" data-v="alerts" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg><span>Alerts</span><em id="navAlerts"></em></button><button type="button" class="sv" data-v="rep" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg><span>Reports</span></button>
-        <p class="sg">Tools</p>
-        <a class="sv" href="#scenarios"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h4M9 3v5l-5 8a1.5 1.5 0 0 0 1.3 2h9.4A1.5 1.5 0 0 0 16 16l-5-8V3"/></svg><span>Crash Simulator</span></a>
-        <a class="sv" href="#metrics"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h5a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4zM16 4h-5a2 2 0 0 0-2 2M16 4v11h-5"/></svg><span>Methodology</span></a>
-        <div class="sfoot" id="sideUser"></div>
-      </aside>
-      <div class="vw" aria-live="polite">
-        <div class="view" id="v-dash">
-          <div class="dtop">
-            <div class="card bal">
-              <small class="mut">Portfolio value</small>
-              <div class="bigv"><b id="dVal">–</b>
-                <div class="dd2"><button type="button" class="circ" id="perBtn" aria-label="Change look-back period" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-                <div class="pmenu" id="pmenu"><button type="button" data-y="1">Last 1 year</button><button type="button" data-y="3">Last 3 years</button><button type="button" data-y="5">Last 5 years</button></div></div>
-              </div>
-              <span class="upd" id="dUpd">Updated just now</span>
-              <p class="chg" id="dChg"></p>
-              <div class="bact"><button type="button" class="btn sm" id="dAdd">+ Add asset</button><button type="button" class="btn sm sq" id="dRef" aria-label="Refresh analysis"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/></svg></button><button type="button" class="btn sm" id="dCsv">Upload prices</button></div>
-            </div>
-            <div class="card chc">
-              <div class="ctabs" id="ctabs" role="tablist"><button type="button" data-c="val" aria-selected="true">Value</button><button type="button" data-c="dd" aria-selected="false">Drawdown</button><button type="button" data-c="vol" aria-selected="false">Volatility</button><button type="button" data-c="ret" aria-selected="false">Daily returns</button></div>
-              <div class="cw"><svg id="dc" role="img" aria-label="Portfolio chart"></svg><div class="tip" id="dtip"></div></div>
-            </div>
-          </div>
-          <div class="top">
-          <div class="card gauge">
-            <h3 style="text-align:left">Risk score</h3>
-            <svg id="gauge" viewBox="0 0 200 122" role="img" aria-label="Risk score gauge"></svg>
-            <div class="band-l" id="bandL">–</div>
-            <p id="bandP"></p>
-          </div>
-          <div class="tiles" id="tiles"></div>
-        </div>
-          <div class="card act">
-            <div class="atool">
-              <div class="atl"><button type="button" class="btn sm sq" id="sBtn" aria-label="Search activity"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg></button>
-              <input type="search" id="aq" placeholder="Search asset, type or date" aria-label="Search activity" hidden>
-              <div class="dd2"><button type="button" class="btn sm" id="fBtn" aria-expanded="false"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M6 10h8M8 14h4"/></svg>Filters<em id="fCount"></em></button>
-                <div class="fpop" id="fpop">
-                  <p class="fl">Date range</p><div class="seg4" id="fRange"><button type="button" data-v="5">1 week</button><button type="button" data-v="21">1 month</button><button type="button" data-v="63">3 months</button><button type="button" data-v="all">All</button></div>
-                  <p class="fl">Direction</p><div class="seg4" id="fDir"><button type="button" data-v="all">All</button><button type="button" data-v="up">Gains</button><button type="button" data-v="down">Losses</button></div>
-                  <p class="fl">Asset type</p><div class="ftypes" id="fTypesF"></div>
-                  <label class="chk"><input type="checkbox" id="fFlag"> Only abnormal drops</label>
-                  <label class="chk"><input type="checkbox" id="fBig"> Only big moves (3% or more)</label>
-                  <button type="button" class="linkbtn" id="fClear" style="margin-top:12px">Clear filters</button>
-                </div></div></div>
-              <div class="selbar" id="selbar" hidden><span id="selN"></span><button type="button" class="btn sm" id="selCopy">Copy as CSV</button><button type="button" class="linkbtn" id="selClr">Clear</button></div>
-              <p class="mut" id="aInfo" style="font-size:13px"></p>
-            </div>
-            <div class="scroll"><table class="atab" id="atab"></table></div>
-            <div class="pager"><span id="pgInfo"></span><div><button type="button" class="btn sm" id="pgPrev">Previous</button><button type="button" class="btn sm" id="pgNext">Next</button></div></div>
-          </div>
-        </div>
-        <div class="view" id="v-hold" hidden>
-          <div class="app">
-            <form class="card" id="form" autocomplete="off">
-        <h3>Add assets</h3>
-        <p class="sub">Search by name or symbol, or browse by type.</p>
-        <input type="search" id="q" placeholder="Try Reliance, Bitcoin, Gold, Nifty…" aria-label="Search assets">
-        <div class="cats" id="cats" role="tablist" aria-label="Asset types"></div>
-        <div class="list" id="list" role="listbox" aria-label="Assets"></div>
-
-        <h3 style="margin-top:22px">Your holdings</h3>
-        <p class="sub">Symbol and weight in percent. Up to 12.</p>
-        <div id="holds"></div><datalist id="catl"></datalist>
-        <div class="wsum"><span>Total weight</span><b id="wtot">100%</b></div>
-        <button type="button" class="btn" id="add" style="width:100%">Add a custom symbol</button>
-
-        <label>Quick presets</label>
-        <div class="presets" id="presets"></div>
-
-        <label id="perL">Look-back period</label>
-        <div class="seg" id="period" role="group" aria-labelledby="perL">
-          <button type="button" data-y="1">1 year</button>
-          <button type="button" data-y="3">3 years</button>
-          <button type="button" data-y="5">5 years</button>
-        </div>
-
-        <details class="adv" open>
-          <summary>Analysis options</summary>
-          <label id="confL">VaR confidence</label>
-          <div class="seg" id="conf" role="group" aria-labelledby="confL"><button type="button" data-v="0.9">90%</button><button type="button" data-v="0.95">95%</button><button type="button" data-v="0.99">99%</button></div>
-          <label id="sensL">Drop detection sensitivity</label>
-          <div class="seg" id="sens" role="group" aria-labelledby="sensL"><button type="button" data-v="low">Strict</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="high">Sensitive</button></div>
-          <div class="two2">
-            <div><label for="win">Volatility window</label><select id="win"><option value="10">10 days</option><option value="20">20 days</option><option value="60">60 days</option></select></div>
-            <div><label for="cur">Currency</label><select id="cur"><option value="INR">₹ Rupee</option><option value="USD">$ Dollar</option><option value="EUR">€ Euro</option></select></div>
-          </div>
-          <label for="bench">Compare with benchmark</label>
-          <select id="bench"><option value="">None</option><option value="^NSEI">Nifty 50</option><option value="^BSESN">BSE Sensex</option><option value="^GSPC">S&amp;P 500</option><option value="^IXIC">Nasdaq Composite</option><option value="BTC-USD">Bitcoin</option><option value="GC=F">Gold</option></select>
-        </details>
-
-        <label for="val" id="valL">Portfolio value (₹)</label>
-        <input type="number" id="val" min="0" step="1000" value="500000">
-
-        <button type="submit" class="btn pri run">Run risk analysis</button>
-        <p class="err" id="err" role="alert"></p>
-
-        <div class="src">
-          <b style="color:var(--ink);font-size:14px">Use real prices</b>
-          <p style="margin-top:4px">Export daily closes with yfinance, then upload the CSV. Columns: Date, then one column per symbol. Crypto, commodity and currency symbols work too.</p>
-          <pre id="code">import yfinance as yf
-yf.download(["AAPL","MSFT","NVDA"],
-  period="5y")["Close"].to_csv("prices.csv")</pre>
-          <button type="button" class="linkbtn" id="copy">Copy code</button>
-          <input type="file" id="csv" accept=".csv,text/csv" aria-label="Upload price CSV">
-          <p id="csvMsg" style="margin-top:6px"></p>
-        </div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="mute" id="authSub">Sign in to see your portfolios and pick up where you left off.</p>
+      <button class="btn gbtn" id="googleBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <p class="login-note" id="googleNote" hidden></p>
+      <div class="or"><span>or use your email</span></div>
+      <form id="authForm" novalidate>
+        <label class="fld" id="nameFld" hidden><span>Name</span><input id="authName" name="name" autocomplete="name" maxlength="60"></label>
+        <label class="fld"><span>Email</span><input id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label class="fld"><span>Password</span>
+          <span class="pw"><input id="authPassword" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <button type="button" class="linklike" id="pwToggle" aria-label="Show password">Show</button></span>
+        </label>
+        <p class="login-note" id="pwHint" hidden>At least 8 characters. A short phrase is easiest to remember.</p>
+        <button class="btn pri lg" id="authSubmit" type="submit">Sign in</button>
       </form>
-            <div class="res"><div class="card">
-          <h3>Risk by holding</h3>
-          <p class="sub">Annualized volatility, worst peak-to-trough fall and one-day VaR per asset.</p>
-          <div class="scroll"><table class="stk" id="assetT"></table></div>
-        </div></div>
-          </div>
-        </div>
-        <div class="view" id="v-ana" hidden>
-          <div class="card">
-          <div class="chart-h">
-            <div><h3>Growth of ₹100 with flagged drops</h3><p class="sub" style="margin:0" id="pcSub">Each holding and the weighted portfolio, rebased to 100.</p></div>
-            <div class="toggles" id="toggles"></div>
-          </div>
-          <div class="cw"><svg id="pc" role="img" aria-label="Price chart"></svg><div class="tip" id="tip"></div></div>
-          <div class="key"><span><i></i>Abnormal drop flagged by IsolationForest</span><span>Hover or tap the chart for daily values</span></div>
-        </div>
-          <div class="two">
-          <div class="card ddc">
-            <h3>Drawdown from peak</h3>
-            <p class="sub" id="ddSub">How far the portfolio sat below its previous high.</p>
-            <svg id="dd" role="img" aria-label="Portfolio drawdown chart"></svg>
-          </div>
-          <div class="card">
-            <h3>Correlation matrix</h3>
-            <p class="sub">Daily return correlation. Darker red means the stocks fall together.</p>
-            <div class="scroll"><div class="hm" id="hm"></div></div>
-            <p class="div-note" id="divNote"></p>
-          </div>
-        </div>
-        </div>
-        <div class="view" id="v-alerts" hidden>
-          <div class="card">
-          <h3>Abnormal price drops</h3>
-          <p class="sub">Most recent days the model isolated as unusual falls, given the return and 20-day volatility.</p>
-          <div class="scroll"><table class="stk" id="anT"></table></div>
-        </div>
-        </div>
-        <div class="view" id="v-rep" hidden>
-          <div class="card">
-            <div class="chart-h"><div><h3>Risk report</h3><p class="sub" style="margin:0">A plain-language summary of your current portfolio, ready to paste into a report or email.</p></div><button type="button" class="btn sm" id="repCopy">Copy report</button></div>
-            <div class="rep" id="rep"></div>
-          </div>
-          <div class="card">
-            <h3>What drives your risk</h3>
-            <p class="sub">Share of portfolio volatility coming from each holding. A holding can carry more risk than its weight.</p>
-            <div id="contrib"></div>
-          </div>
-        </div>
-      </div>
+      <div class="banner err" id="loginErr" role="alert" hidden></div>
+      <p class="login-note">Passwords are stored only as salted scrypt hashes. With Google, you pick which account to use each time.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="band" id="scenarios">
-  <div class="wrap">
-    <span class="eyebrow"><b>New</b>Replay history on your holdings</span>
-    <h2 style="margin-top:18px">Crash Simulator</h2>
-    <p class="lead" style="margin-top:14px">Replay famous market crashes on your current holdings, or drag the sliders to design your own what-if.</p>
-    <div class="scen" id="scen" role="group" aria-label="Scenarios"></div>
-    <div class="st">
-      <div class="card">
-        <h3>Shock by asset type</h3>
-        <p class="sub" id="scDesc"></p>
-        <div id="sliders"></div>
-        <p class="demo" style="margin-top:12px">Scenario moves are approximate peak-to-trough changes, rounded for illustration.</p>
-      </div>
-      <div class="card">
-        <div class="sres">
-          <div><small>Portfolio change</small><b id="stPct">–</b></div>
-          <div><small>Gain or loss</small><b id="stAmt">–</b></div>
-          <div><small>Value after shock</small><b id="stVal">–</b></div>
-        </div>
-        <p class="sub" id="stVar" style="margin:14px 0 18px"></p>
-        <div id="stRows"></div>
-      </div>
+  <section class="lsec" id="features">
+    <h2>Everything you need to judge portfolio risk</h2>
+    <p class="mute">Add your holdings by amount, quantity or weight. RiskSight downloads the prices and does the maths.</p>
+    <div class="feat-grid">
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg></span><h3>One risk score, 0 to 100</h3><p>Volatility, drawdown, Value at Risk and beta are combined into a single Low, Medium or High score you can track over time.</p></article>
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-5 3 3 4-7 3 4"/></svg></span><h3>Volatility, VaR and drawdown</h3><p>Annualised volatility, 95% VaR and CVaR, maximum drawdown, Sharpe ratio and beta against the Nifty 50, with a correlation heatmap of your holdings.</p></article>
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg></span><h3>Price drop detection</h3><p>Z-scores, sharp multi-day drops and a scikit-learn Isolation Forest flag unusual days, so past crashes and recent shocks stand out.</p></article>
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l4-4 3 2 4-5"/><path d="M14 7l3-2" stroke-dasharray="2 2"/></svg></span><h3>Volatility forecasting</h3><p>A GARCH model projects volatility for the coming weeks and estimates the chance of a significant fall.</p></article>
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6 12l2-3 2 2 3-4"/></svg></span><h3>Live market overview</h3><p>Nifty 50, Sensex, Bank Nifty, gold, silver and USD/INR with intraday charts, refreshed every 30 seconds from Yahoo Finance.</p></article>
+      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg></span><h3>Reports you can share</h3><p>Download a PDF risk report or CSV exports of holdings, metrics, anomalies and prices for any portfolio.</p></article>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="band" id="metrics">
-  <div class="wrap">
-    <h2>What each number means</h2>
-    <p class="lead" style="margin-top:14px">Four measures of downside risk, each answering a question an investor actually asks.</p>
-    <div class="mgrid">
-      <div class="m"><h3>Annualized volatility</h3><p>How much do my returns swing? The standard deviation of daily log returns, scaled to a year.</p><code>σ_annual = std(ln(Pₜ / Pₜ₋₁)) × √252</code></div>
-      <div class="m"><h3>Maximum drawdown</h3><p>What is the worst fall I would have lived through? The largest drop from a running peak to a later low.</p><code>MDD = max over t of (1 − Pₜ / max(P₀…Pₜ))</code></div>
-      <div class="m"><h3>95% historical Value-at-Risk</h3><p>On a bad day, how much could I lose? The loss exceeded on only 5% of historical days.</p><code>VaR₉₅ = −percentile(daily returns, 5) × portfolio value</code></div>
-      <div class="m"><h3>Abnormal drop rate</h3><p>How often does the market do something unusual to me? The share of days IsolationForest flags as anomalous falls.</p><code>features = [return, 20-day rolling volatility]</code></div>
+  <section class="lsec about" id="about">
+    <div>
+      <h2>About RiskSight</h2>
+      <p>RiskSight is a student project, "AI-Based Portfolio Risk Analysis Using Historical Volatility and Price Drop Detection". It brings together classic risk measures used by fund managers and machine learning methods for anomaly detection, in a dashboard anyone can use.</p>
+      <p>Prices come from Yahoo Finance through yfinance, in Indian rupees. Analysis runs on your own computer with Python, pandas, scikit-learn and the arch library, and your portfolios are saved privately to your account.</p>
     </div>
-    <div class="scale">
-      <h3>How the 0–100 score is built</h3>
-      <p class="lead" style="margin-top:8px;font-size:16px">Each metric is scaled to 0–1 against a cap (volatility 50%, drawdown 50%, daily VaR 4%, drop rate 2% of days), then weighted. Drag the sliders to change how much each one counts; the score updates everywhere.</p>
-      <div class="wts" id="wts"></div>
-      <div class="livescore">Your score with these weights <b id="lsScore">–</b><span class="chip" id="lsChip"></span><button type="button" class="linkbtn" id="wReset" style="font-size:14px">Reset weights</button></div>
-      <div style="margin-top:28px" class="scale-bar"><div style="background:var(--lo)">Low</div><div style="background:var(--md)">Medium</div><div style="background:var(--hi)">High</div></div>
-      <div class="scale-n" style="margin-bottom:0"><span>0</span><span>35</span><span>65 <span style="float:right">100</span></span></div>
-    </div>
-  </div>
-</section>
+    <ul class="checks">
+      <li>Separate, private data for every account</li>
+      <li>Several portfolios per account, each with its own history</li>
+      <li>Adjustable thresholds for drops, Z-scores and Isolation Forest</li>
+      <li>Clearly labelled demonstration data if live prices are unavailable</li>
+    </ul>
+  </section>
 
-<section class="band" id="who">
-  <div class="wrap center">
-    <h2>Built for every kind of investor</h2>
-    <p class="lead" style="margin-top:16px">Pick who you are and load a ready-made portfolio to explore.</p>
-    <div class="who" style="text-align:left">
-      <div class="wc"><h3>Students and learners</h3><p>See how volatility, drawdown and VaR behave across asset classes, with formulas you can check.</p><ul><li>Multi-asset sample portfolio</li><li>Methodology and formulas</li><li>Adjustable score weights</li></ul><button type="button" class="btn" data-p="Multi-asset">Load student portfolio</button></div>
-      <div class="wc"><h3>Retail investors</h3><p>Check the stocks, index funds and gold you hold, and how much a bad day could cost in rupees.</p><ul><li>NSE stocks and Indian ETFs</li><li>VaR in ₹ for your portfolio value</li><li>Compare with Nifty 50</li></ul><button type="button" class="btn" data-p="Indian blue chips" data-b="^NSEI">Load Indian portfolio</button></div>
-      <div class="wc"><h3>Financial advisors</h3><p>Show clients what diversification across bonds, gold and global ETFs does to their risk.</p><ul><li>Global ETFs and bonds</li><li>Correlation heatmap</li><li>Crash Simulator for client talks</li></ul><button type="button" class="btn" data-p="Global ETFs" data-b="^GSPC">Load balanced portfolio</button></div>
-      <div class="wc"><h3>Crypto traders</h3><p>Measure how hard your coins can fall and how often abnormal crashes happen.</p><ul><li>13 major coins</li><li>Sensitive drop detection</li><li>Compare with Bitcoin</li></ul><button type="button" class="btn" data-p="Crypto" data-b="BTC-USD">Load crypto portfolio</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="steps">
-  <div class="wrap center">
-    <h2>Gain clarity on your risk in three steps</h2>
-    <div class="steps3" style="text-align:left">
-      <div class="s3"><span class="num">1</span><h3>Pick your assets</h3><p>Search or browse nine asset types, use a preset, or upload your own price history.</p></div>
-      <div class="s3"><span class="num">2</span><h3>Tune the options</h3><p>Set weights, look-back period, VaR confidence, drop sensitivity, benchmark and currency.</p></div>
-      <div class="s3"><span class="num">3</span><h3>Turn data into decisions</h3><p>Read the risk score, see which holdings drive it, and rehearse a crash in Crash Simulator before markets do it for you.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="pricing" style="padding-top:0">
-  <div class="wrap center">
-    <h2>Simple plans</h2>
-    <p class="lead" style="margin-top:16px">Start free. Upgrade when you need more holdings and saved portfolios.</p>
-    <div class="bill" role="group" aria-label="Billing period"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly <span>2 months free</span></button></div>
-    <div class="plans" style="text-align:left">
-      <div class="plan"><h3>Starter</h3><p class="pr"><b data-m="0" data-y="0">₹0</b><span class="per">/month</span></p><p>For trying the analyzer.</p><ul><li>Up to 5 holdings</li><li>All asset types</li><li>1 and 3 year look-back</li><li>Crash Simulator presets</li></ul><a class="btn" href="#signup">Start for free</a></div>
-      <div class="plan hot"><span class="tag">Most popular</span><h3>Pro</h3><p class="pr"><b data-m="299" data-y="2990">₹299</b><span class="per">/month</span></p><p>For active investors.</p><ul><li>Up to 12 holdings</li><li>5 year look-back and CSV upload</li><li>Custom scenarios and score weights</li><li>Benchmark comparison</li><li>Saved portfolios</li></ul><a class="btn vio" href="#signup">Get Pro</a></div>
-      <div class="plan"><h3>Advisor</h3><p class="pr"><b data-m="999" data-y="9990">₹999</b><span class="per">/month</span></p><p>For people managing many portfolios.</p><ul><li>Everything in Pro</li><li>Unlimited client portfolios</li><li>Shareable risk reports</li><li>Priority support</li></ul><a class="btn" href="#signup">Talk to us</a></div>
-    </div>
-    <p class="demo" style="margin-top:18px">Sample plans for the project demo. No payments are taken.</p>
-  </div>
-</section>
-
-<section class="band" id="faq" style="padding-top:0">
-  <div class="wrap">
-    <h2 class="center">Questions, answered</h2>
-    <div class="faq">
-      <details open><summary>Is the price data real?</summary><p>The built-in demo uses simulated prices that behave like each asset type, so the page works offline. For real numbers, export daily closes with yfinance and upload the CSV in the analyzer.</p></details>
-      <details><summary>What does the 0–100 risk score mean?</summary><p>It combines volatility, maximum drawdown, Value-at-Risk and the abnormal drop rate, each scaled against a cap. Under 35 is Low, 35 to 65 is Medium, above 65 is High. You can change the weights in the metrics section.</p></details>
-      <details><summary>How does IsolationForest find abnormal drops?</summary><p>It builds random trees that split days by return and rolling volatility. Unusual days get isolated in very few splits and receive a high anomaly score. Days that score high and are also sharp falls are flagged.</p></details>
-      <details><summary>Which symbols can I use?</summary><p>Any Yahoo Finance symbol: NSE stocks end in .NS, crypto in -USD, futures in =F and currency pairs in =X. Indices start with ^.</p></details>
-      <details><summary>Can it predict the next crash?</summary><p>No. It measures risk from historical prices and cannot foresee news-driven events. It is an academic tool, not financial advice.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="band" style="padding-top:0">
-  <div class="wrap ctab">
-    <h2>See your portfolio's risk in under a minute</h2>
-    <p class="lead">No sign-up and nothing to install. Pick your assets and the dashboard does the rest.</p>
-    <div class="ctas"><a class="btn vio" href="#analyze">Analyze my portfolio</a><a class="btn" href="#scenarios">Open Crash Simulator</a></div>
-  </div>
-</section>
+  <footer class="disclaimer">Disclaimer: RiskSight is a predictive, educational tool. Its risk scores, forecasts and live prices are estimates based on historical and delayed market data, and may be inaccurate. They do not constitute financial advice. Please consult a registered financial adviser before investing.</footer>
 </main>
 
+<!-- 3) The app itself, shown only after sign-in -->
+<div class="layout" id="app" hidden>
+  <!-- LEFT SIDEBAR: each link opens a page (hash routing, see js/app.js) -->
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#6d5bff"/><path d="M6 19l5-6 4 4 4-7 5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      RiskSight
+    </div>
+    <p class="grp">General</p>
+    <a class="nav" href="#dashboard" data-page="dashboard"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.3"/><rect x="11" y="3" width="6" height="6" rx="1.3"/><rect x="3" y="11" width="6" height="6" rx="1.3"/><rect x="11" y="11" width="6" height="6" rx="1.3"/></svg>Dashboard</a>
+    <a class="nav" href="#portfolio" data-page="portfolio"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="14" height="10" rx="2"/><path d="M7 6V4h6v2"/></svg>Portfolio</a>
+    <a class="nav" href="#risk" data-page="risk"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg>Risk Analysis</a>
+    <a class="nav" href="#market" data-page="market"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 15l4-5 3 3 4-7 3 4"/></svg>Market Overview</a>
+    <a class="nav" href="#anomalies" data-page="anomalies"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg>Anomaly Detection<span class="badge" id="anomBadge" hidden></span></a>
+    <a class="nav" href="#forecast" data-page="forecast"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14l4-4 3 2 4-5"/><path d="M14 7l3-2" stroke-dasharray="2 2"/></svg>Forecasting</a>
+    <a class="nav" href="#reports" data-page="reports"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg>Reports</a>
+    <p class="grp">Workspace</p>
+    <a class="nav" href="#settings" data-page="settings"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M4.3 15.7l2.1-2.1M13.6 6.4l2.1-2.1"/></svg>Settings</a>
+    <div class="user" id="userCard">
+      <img class="avatar" id="userPic" alt="" referrerpolicy="no-referrer" hidden>
+      <span class="avatar initials" id="userInitials" aria-hidden="true"></span>
+      <div class="who"><b id="userName"></b><span id="userEmail"></span></div>
+      <button class="btn sq" id="logoutBtn" title="Log out" aria-label="Log out"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M13 14l4-4-4-4M17 10H8"/></svg></button>
+    </div>
+    <div class="foot" id="sideFoot">Data: Yahoo Finance via yfinance.<br>Educational tool, not financial advice.</div>
+  </aside>
 
-<div id="auth" hidden>
-  <div class="aform">
-    <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a194ff"/><stop offset="1" stop-color="#5b4bd6"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lg2)"/><path d="M6 19 L11 13 L15 17 L19 10 L24 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RiskSight</a>
-    <div class="abox">
-      <div class="atabs" role="tablist"><a href="#login" role="tab" id="tabL">Log in</a><a href="#signup" role="tab" id="tabS">Sign up</a></div>
-      <h1 id="aTitle" style="font-size:clamp(30px,4vw,40px)">Welcome back</h1>
-      <p class="lead" id="aSub" style="margin:10px 0 24px;font-size:16px">Log in to see your saved portfolios and risk scores.</p>
-      <form id="aF" novalidate>
-        <div id="fName"><label for="aName">Full name</label><input type="text" id="aName" autocomplete="name" placeholder="Your name"></div>
-        <label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email" placeholder="you@example.com">
-        <div id="fPass"><div class="lrow"><label for="aPass">Password</label><button type="button" class="linkbtn" id="forgot">Forgot password?</button></div>
-        <div class="pw"><input type="password" id="aPass" autocomplete="current-password" placeholder="At least 8 characters"><button type="button" id="eye" aria-label="Show password">Show</button></div>
-        <div class="meter" id="meter" hidden><i></i><i></i><i></i><i></i></div><p class="hint" id="pHint"></p></div>
-        <label class="chk" id="fRem"><input type="checkbox" id="aRem" checked> Keep me signed in</label>
-        <label class="chk" id="fTerms"><input type="checkbox" id="aTerms"> I understand RiskSight is a learning tool, not financial advice</label>
-        <button type="submit" class="btn vio" id="aGo" style="width:100%;margin-top:18px">Log in</button>
-        <p class="err" id="aErr" role="alert"></p>
-      </form>
-      <p class="aswitch" id="aSwitch"></p>
-      <p class="demo anote">Preview mode: your profile stays in this browser only. No password is stored or sent anywhere. Connect the backend to enable real accounts.</p>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn sq burger" id="burger" aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <select id="pfSelect" aria-label="Portfolio"></select>
+      <div class="seg" id="periodSeg" role="group" aria-label="Analysis period">
+        <button data-p="1y">1Y</button><button data-p="2y">2Y</button><button data-p="3y">3Y</button><button data-p="5y">5Y</button>
+      </div>
+      <span class="pill" id="updated">Not analysed yet</span>
+      <button class="btn sq" id="refreshBtn" aria-label="Download fresh prices and re-run analysis" title="Refresh data"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/></svg></button>
+      <div class="progress" id="progress"></div>
+    </header>
+    <div class="content">
+      <div id="banners"></div>
+      <div id="page" class="grid" aria-live="polite"></div>
     </div>
-    <p class="demo">© 2026 RiskSight</p>
-  </div>
-  <div class="aside">
-    <div class="aquote">
-      <h2>Know your risk before the market tells you.</h2>
-      <p class="lead" style="margin-top:16px">Your score, flagged drops and Crash Simulator, waiting where you left them.</p>
-      <div class="acard"><div class="pv-top"><div><small>Your current portfolio</small><div class="pv-score"><span id="aScore">–</span><span style="font-size:18px;color:var(--mute)"> / 100</span></div></div><span class="chip" id="aChip"></span></div><div class="pv-row" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><small>Volatility</small><b id="aVol">–</b></div><div><small>Max drawdown</small><b id="aMdd">–</b></div></div></div>
-    </div>
+    <footer class="disclaimer">Disclaimer: RiskSight is a predictive tool. Its risk scores, forecasts and live prices are estimates based on historical and delayed market data, and may be inaccurate. They do not constitute financial advice and should not be relied upon as the sole basis for any investment decision. Please consult a registered financial adviser before investing.</footer>
   </div>
 </div>
-<footer>
-  <div class="wrap fgrid">
-    <div><a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a194ff"/><stop offset="1" stop-color="#5b4bd6"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lg3)"/><path d="M6 19 L11 13 L15 17 L19 10 L24 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RiskSight</a><p style="margin-top:14px;max-width:34ch">Portfolio risk analysis with historical volatility and AI price-drop detection.</p></div>
-    <div><h4>Product</h4><a href="#analyze">Analyzer</a><a href="#scenarios">Stress test</a><a href="#metrics">Risk metrics</a><a href="#faq">FAQ</a></div>
-    <div><h4>Asset types</h4><a href="#analyze">Indian stocks</a><a href="#analyze">Crypto</a><a href="#analyze">Commodities</a><a href="#analyze">Bonds and REITs</a></div>
-    <div><h4>Built with</h4><a href="https://github.com/ranaroussi/yfinance">yfinance</a><a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html">scikit-learn</a><a href="https://plotly.com/python/">Plotly</a><a href="https://streamlit.io">Streamlit</a></div>
-  </div>
-  <div class="wrap fbot"><p>RiskSight is an academic tool for visualizing risk from historical market data. It does not predict news-driven events and is not licensed financial advice.</p><p>© 2026 RiskSight</p></div>
-</footer>
+<div id="toast" class="toast" role="status" hidden></div>
 
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=(x,d=1)=>(x*100).toFixed(d)+'%';
-const CUR={INR:['₹','en-IN'],USD:['$','en-US'],EUR:['€','de-DE']};
-const inr=x=>{const c=CUR[S.opt.cur]||CUR.INR;return c[0]+Math.round(x).toLocaleString(c[1])};
-const COLORS=['#8fb8ff','#ffb38a','#b9a3ff','#7fe0c9','#f7d774','#ff9fc4','#a5d66f','#c2c8d0','#f59b9b','#9ee6f5','#e0b3ff','#d9c08c'];
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const fd=d=>d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
-const fm=d=>MON[d.getMonth()]+" '"+String(d.getFullYear()).slice(2);
-const clean=t=>t.toUpperCase().replace(/[^A-Z0-9.^=&\-]/g,'').slice(0,15);
-
-/* ---------- asset catalog (Yahoo Finance symbols) ---------- */
-const CLASSES={
-'US stocks':{p:[.8,1.4,.009,.02,.04,.2],a:'AAPL|Apple;MSFT|Microsoft;NVDA|NVIDIA;GOOGL|Alphabet (Google);AMZN|Amazon;META|Meta Platforms;TSLA|Tesla;BRK-B|Berkshire Hathaway;JPM|JPMorgan Chase;V|Visa;MA|Mastercard;UNH|UnitedHealth;XOM|Exxon Mobil;JNJ|Johnson & Johnson;WMT|Walmart;PG|Procter & Gamble;HD|Home Depot;KO|Coca-Cola;PEP|PepsiCo;COST|Costco;NFLX|Netflix;AMD|AMD;INTC|Intel;AVGO|Broadcom;ORCL|Oracle;CRM|Salesforce;ADBE|Adobe;DIS|Disney;BA|Boeing;NKE|Nike;PFE|Pfizer;LLY|Eli Lilly;CVX|Chevron;GS|Goldman Sachs;PLTR|Palantir;UBER|Uber'},
-'Indian stocks':{p:[.7,1.3,.009,.019,.06,.22],a:'RELIANCE.NS|Reliance Industries;TCS.NS|Tata Consultancy Services;HDFCBANK.NS|HDFC Bank;INFY.NS|Infosys;ICICIBANK.NS|ICICI Bank;HINDUNILVR.NS|Hindustan Unilever;ITC.NS|ITC;SBIN.NS|State Bank of India;BHARTIARTL.NS|Bharti Airtel;KOTAKBANK.NS|Kotak Mahindra Bank;LT.NS|Larsen & Toubro;AXISBANK.NS|Axis Bank;ASIANPAINT.NS|Asian Paints;MARUTI.NS|Maruti Suzuki;BAJFINANCE.NS|Bajaj Finance;HCLTECH.NS|HCL Technologies;SUNPHARMA.NS|Sun Pharma;TITAN.NS|Titan Company;WIPRO.NS|Wipro;ULTRACEMCO.NS|UltraTech Cement;NESTLEIND.NS|Nestle India;ONGC.NS|ONGC;NTPC.NS|NTPC;POWERGRID.NS|Power Grid;TATASTEEL.NS|Tata Steel;ADANIENT.NS|Adani Enterprises;ADANIPORTS.NS|Adani Ports;JSWSTEEL.NS|JSW Steel;COALINDIA.NS|Coal India;M&M.NS|Mahindra & Mahindra;HAL.NS|Hindustan Aeronautics;DMART.NS|Avenue Supermarts (DMart);IRCTC.NS|IRCTC;TECHM.NS|Tech Mahindra;DRREDDY.NS|Dr. Reddy\'s;BAJAJ-AUTO.NS|Bajaj Auto'},
-'Indices':{p:[.95,1.05,.001,.003,.07,.12],a:'^NSEI|Nifty 50|NIFTY50;^BSESN|BSE Sensex|SENSEX;^NSEBANK|Nifty Bank|BANKNIFTY;^CNXIT|Nifty IT|NIFTYIT;^GSPC|S&P 500|SP500;^IXIC|Nasdaq Composite|NASDAQ;^DJI|Dow Jones|DOW;^FTSE|FTSE 100|FTSE;^N225|Nikkei 225|NIKKEI'},
-'ETFs and funds':{p:[.8,1.2,.002,.006,.06,.14],a:'NIFTYBEES.NS|Nippon India Nifty 50 BeES;BANKBEES.NS|Nippon India Bank BeES;JUNIORBEES.NS|Nippon India Nifty Next 50;ITBEES.NS|Nippon India IT ETF;GOLDBEES.NS|Nippon India Gold BeES;SILVERBEES.NS|Nippon India Silver ETF;MON100.NS|Motilal Oswal Nasdaq 100 ETF;SPY|SPDR S&P 500;VOO|Vanguard S&P 500;QQQ|Invesco Nasdaq 100;VTI|Vanguard Total Stock Market;IWM|iShares Russell 2000;EFA|iShares MSCI EAFE;EEM|iShares Emerging Markets;INDA|iShares MSCI India;XLK|Technology Select SPDR;XLF|Financial Select SPDR;XLE|Energy Select SPDR;ARKK|ARK Innovation'},
-'Crypto':{p:[.6,1.3,.028,.048,.1,.6],a:'BTC-USD|Bitcoin|BTC;ETH-USD|Ethereum|ETH;SOL-USD|Solana|SOL;BNB-USD|BNB|BNB;XRP-USD|XRP|XRP;ADA-USD|Cardano|ADA;DOGE-USD|Dogecoin|DOGE;AVAX-USD|Avalanche|AVAX;DOT-USD|Polkadot|DOT;LINK-USD|Chainlink|LINK;LTC-USD|Litecoin|LTC;TRX-USD|TRON|TRX;USDT-USD|Tether (stablecoin)|USDT'},
-'Commodities':{p:[-.05,.4,.011,.026,0,.1],a:'GC=F|Gold futures|Gold;SI=F|Silver futures|Silver;PL=F|Platinum futures|Platinum;HG=F|Copper futures|Copper;CL=F|Crude oil WTI futures|WTI;BZ=F|Brent crude futures|Brent;NG=F|Natural gas futures|NatGas;ZC=F|Corn futures|Corn;ZW=F|Wheat futures|Wheat;ZS=F|Soybean futures|Soy;KC=F|Coffee futures|Coffee;SB=F|Sugar futures|Sugar;CT=F|Cotton futures|Cotton'},
-'Bonds':{p:[-.25,.15,.002,.008,.01,.05],a:'TLT|iShares 20+ Year Treasury;IEF|iShares 7-10 Year Treasury;SHY|iShares 1-3 Year Treasury;BND|Vanguard Total Bond Market;AGG|iShares Core US Aggregate Bond;LQD|iShares Investment Grade Corporate;HYG|iShares High Yield Corporate;TIP|iShares TIPS Bond;LIQUIDBEES.NS|Nippon India Liquid BeES (India);EBBETF0433.NS|Bharat Bond ETF 2033 (India)'},
-'REITs':{p:[.6,1,.008,.013,.03,.1],a:'EMBASSY.NS|Embassy Office Parks REIT;MINDSPACE.NS|Mindspace Business Parks REIT;BIRET.NS|Brookfield India REIT;NXST.NS|Nexus Select Trust;VNQ|Vanguard Real Estate ETF;O|Realty Income;PLD|Prologis;AMT|American Tower'},
-'Currencies':{p:[-.1,.1,.003,.006,0,.03],a:'USDINR=X|US dollar to rupee|USD/INR;EURINR=X|Euro to rupee|EUR/INR;GBPINR=X|Pound to rupee|GBP/INR;JPYINR=X|Yen to rupee|JPY/INR;EURUSD=X|Euro to US dollar|EUR/USD;GBPUSD=X|Pound to US dollar|GBP/USD;USDJPY=X|US dollar to yen|USD/JPY;AUDUSD=X|Australian dollar to US dollar|AUD/USD'}};
-const CAT=[];const BYSYM={};
-for(const[c,o]of Object.entries(CLASSES))for(const e of o.a.split(';')){const[sym,n,sh]=e.split('|');const r={t:sym,n,c,s:sh||sym.replace(/\.(NS|BO)$/,'')};CAT.push(r);BYSYM[sym]=r}
-const info=t=>BYSYM[t]||{t,n:'Custom symbol',c:'Custom',s:t.replace(/\.(NS|BO)$|-USD$|=X$|=F$/,'').replace(/^\^/,'')};
-const label=t=>info(t).s;
-
-/* ---------- seeded random + demo prices ---------- */
-function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
-function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
-const N=1261;
-function bizDays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);while(out.length<n){d.setDate(d.getDate()-1);const w=d.getDay();if(w>0&&w<6)out.unshift(new Date(d))}return out}
-const DEMO_DATES=bizDays(N);
-const MKT=(()=>{const r=rng(7);const m=[];const shocks={[N-1050]:-.045,[N-1049]:-.03,[N-780]:-.05,[N-560]:-.035,[N-300]:-.04,[N-299]:-.025,[N-95]:-.038};for(let i=0;i<N;i++){let v=.0004+gauss(r)*.0085;if(shocks[i])v+=shocks[i];m.push(v)}return m})();
-const PROF={'USDT-USD':[0,.0006,0],SPY:[1,.002,.10],QQQ:[1.2,.004,.14],TLT:[-.15,.008,.0],GLD:[.05,.009,.07],VNQ:[.9,.008,.04],TSLA:[1.7,.028,.2],NVDA:[1.6,.022,.35],AAPL:[1.1,.011,.15],MSFT:[1.05,.01,.14],AMZN:[1.2,.014,.12]};
-function simulate(t){const r=rng(hash(t));const p=PROF[t],c=info(t).c,q=(CLASSES[c]||CLASSES['US stocks']).p,L=(lo,hi)=>lo+r()*(hi-lo);const beta=p?p[0]:L(q[0],q[1]),idio=p?p[1]:L(q[2],q[3]),mu=(p?p[2]:L(q[4],q[5]))/252;const jp=c==='Crypto'?.003:c==='Currencies'||c==='Bonds'||c==='Indices'?.0006:.0025,js=c==='Crypto'?.08:c==='Currencies'||c==='Bonds'?.012:.05;let v=c==='Currencies'?L(.5,120):c==='Crypto'?L(.1,60000):L(40,4000);const out=[];for(let i=0;i<N;i++){let x=mu-.5*idio*idio+beta*(MKT[i]-.0004)+idio*gauss(r);if(i&&r()<jp)x-=js*(1+r());if(i)v*=Math.exp(x);out.push(v)}return out}
-
-/* ---------- maths ---------- */
-const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
-const std=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
-const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*q,l=Math.floor(i);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(i-l)};
-function drawdown(P){let pk=P[0],mdd=0,pi=0,bp=0,bt=0;const dd=P.map((p,i)=>{if(p>pk){pk=p;pi=i}const d=1-p/pk;if(d>mdd){mdd=d;bp=pi;bt=i}return -d});return{dd,mdd,peak:bp,trough:bt}}
-function corr(a,b){const ma=mean(a),mb=mean(b);let s=0,sa=0,sb=0;for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;s+=x*y;sa+=x*x;sb+=y*y}return sa&&sb?s/Math.sqrt(sa*sb):0}
-function rollStd(r,w){return r.map((_,i)=>{const s=r.slice(Math.max(0,i-w+1),i+1);return s.length>2?std(s):Math.abs(r[i])})}
-
-/* IsolationForest: 100 trees, subsample 256, anomaly score 2^(-E[h]/c(n)) */
-function iforest(X,seed){const r=rng(seed),n=X.length,d=X[0].length,s=Math.min(256,n),lim=Math.ceil(Math.log2(s));
-  const c=m=>m>2?2*(Math.log(m-1)+.5772156649)-2*(m-1)/m:m===2?1:0;
-  const build=(idx,h)=>{if(h>=lim||idx.length<=1)return{n:idx.length};const f=Math.floor(r()*d);let lo=Infinity,hi=-Infinity;for(const i of idx){const v=X[i][f];if(v<lo)lo=v;if(v>hi)hi=v}if(lo===hi)return{n:idx.length};const sp=lo+r()*(hi-lo),L=[],R=[];for(const i of idx)(X[i][f]<sp?L:R).push(i);return{f,sp,l:build(L,h+1),r:build(R,h+1)}};
-  const trees=[];for(let t=0;t<100;t++){const pool=[...Array(n).keys()];for(let k=0;k<s;k++){const j=k+Math.floor(r()*(n-k));[pool[k],pool[j]]=[pool[j],pool[k]]}trees.push(build(pool.slice(0,s),0))}
-  const cs=c(s);return X.map(x=>{let tot=0;for(const t of trees){let nd=t,h=0;while(nd.l){nd=x[nd.f]<nd.sp?nd.l:nd.r;h++}tot+=h+c(nd.n)}return 2**(-(tot/trees.length)/cs)})}
-const SENS={low:[.64,2],normal:[.6,1.5],high:[.56,1]};
-function anomalies(r,seed){const[th,zk]=SENS[S.opt.sens]||SENS.normal;const rv=rollStd(r,S.opt.win);const zr=std(r)||1,zv=std(rv)||1,mr=mean(r),mv=mean(rv);const X=r.map((x,i)=>[(x-mr)/zr,(rv[i]-mv)/zv]);const sc=iforest(X,seed);const out=[];sc.forEach((s,i)=>{if(s>=th&&r[i]<0&&r[i]<mr-zk*zr)out.push({i,s,r:r[i]})});return out}
-
-const W0={vol:35,mdd:30,var:25,an:10},W={...W0},CAP={vol:.5,mdd:.5,var:.04,an:.02};
-const scoreOf=p=>{const t=W.vol+W.mdd+W.var+W.an||1;return Math.round(100*(W.vol*p.vol+W.mdd*p.mdd+W.var*p.var+W.an*p.an)/t)};
-const cl=x=>Math.max(0,Math.min(1,x));
-function bandOf(s){return s<35?['Low','var(--lo)','Moves are moderate and losses have stayed shallow.']:s<65?['Medium','var(--md)','Expect noticeable swings and occasional sharp falls.']:['High','var(--hi)','Large swings and deep drawdowns. Size positions with care.']}
-
-function analyze(hold,years){
-  const all=data.dates.length;const len=Math.min(all,Math.round(years*252)+1);const st=all-len;
-  const dates=data.dates.slice(st);const tw=hold.reduce((s,h)=>s+h.w,0);
-  const assets=hold.map((h,k)=>{const P=data.prices[h.t].slice(st);const lr=P.slice(1).map((p,i)=>Math.log(p/P[i]));const sr=P.slice(1).map((p,i)=>p/P[i]-1);const d=drawdown(P);
-    return{t:h.t,w:h.w/tw,c:COLORS[k%COLORS.length],P,lr,sr,norm:P.map(p=>100*p/P[0]),vol:std(lr)*Math.sqrt(252),mdd:d.mdd,var:-quant(sr,1-S.opt.conf),an:anomalies(lr,hash(h.t)+len)}});
-  const n=len;const V=[100];for(let i=1;i<n;i++){let g=0;for(const a of assets)g+=a.w*(a.norm[i]/100);V.push(100*g)}
-  const plr=V.slice(1).map((v,i)=>Math.log(v/V[i])),psr=V.slice(1).map((v,i)=>v/V[i]-1);const pd=drawdown(V);
-  const pan=anomalies(plr,99+len);
-  const port={norm:V,vol:std(plr)*Math.sqrt(252),mdd:pd.mdd,dd:pd.dd,peak:pd.peak,trough:pd.trough,var:-quant(psr,1-S.opt.conf),an:pan,ret:V[n-1]/100-1};
-  const rate=pan.length/(n-1);
-  const parts={vol:cl(port.vol/CAP.vol),mdd:cl(port.mdd/CAP.mdd),var:cl(port.var/CAP.var),an:cl(rate/CAP.an)};
-  const score=scoreOf(parts);
-  const C=assets.map(a=>assets.map(b=>corr(a.lr,b.lr)));
-  let bench=null;const bt=S.opt.bench;if(bt){if(data.src==='demo'&&!data.prices[bt])data.prices[bt]=simulate(bt);const bp=data.prices[bt];if(bp){const P=bp.slice(st);bench={t:bt,norm:P.map(p=>100*p/P[0])};bench.ret=bench.norm[n-1]/100-1}}
-  return{dates,assets,port,score,parts,rate,C,years,bench};
-}
-
-/* ---------- state ---------- */
-const PRESETS={'Indian blue chips':[['RELIANCE.NS',25],['TCS.NS',20],['HDFCBANK.NS',20],['INFY.NS',20],['ITC.NS',15]],'US tech':[['AAPL',30],['MSFT',25],['NVDA',20],['TSLA',15],['AMZN',10]],'Crypto':[['BTC-USD',50],['ETH-USD',30],['SOL-USD',10],['XRP-USD',10]],'Commodities':[['GC=F',35],['SI=F',20],['CL=F',20],['HG=F',15],['NG=F',10]],'Multi-asset':[['NIFTYBEES.NS',30],['SPY',15],['GOLDBEES.NS',15],['TLT',15],['BTC-USD',10],['EMBASSY.NS',5],['USDINR=X',10]],'Global ETFs':[['SPY',40],['TLT',25],['GLD',20],['VNQ',15]]};
-let data={dates:DEMO_DATES,prices:{},src:'demo'};
-const OPT0={conf:.95,sens:'normal',win:20,cur:'INR',bench:''};
-let S={hold:PRESETS['Multi-asset'].map(([t,w])=>({t,w})),years:3,val:500000,opt:{...OPT0}};
-try{const s=JSON.parse(localStorage.getItem('risksight')||'null');if(s&&Array.isArray(s.hold)&&s.hold.length)S={hold:s.hold.map(h=>({t:clean(String(h.t||'')),w:+h.w||0})).filter(h=>h.t).slice(0,12),years:[1,3,5].includes(s.years)?s.years:3,val:+s.val||500000,opt:{...OPT0,...(s.opt&&typeof s.opt==='object'?s.opt:{})}}}catch(e){}
-if(![.9,.95,.99].includes(S.opt.conf))S.opt.conf=.95;if(![10,20,60].includes(S.opt.win))S.opt.win=20;if(!['low','normal','high'].includes(S.opt.sens))S.opt.sens='normal';if(!CUR[S.opt.cur])S.opt.cur='INR';
-if(!S.hold.length)S.hold=PRESETS['Multi-asset'].map(([t,w])=>({t,w}));
-const save=()=>{try{localStorage.setItem('risksight',JSON.stringify(S))}catch(e){}};
-let R=null;const shown=new Set();
-
-/* ---------- form ---------- */
-function renderHolds(){$('#holds').innerHTML=S.hold.map((h,i)=>`<div class="hold"><div class="tk"><input type="text" id="t${i}" value="${esc(h.t)}" aria-label="Symbol ${i+1}" maxlength="15" spellcheck="false" list="catl"><small>${esc(info(h.t).n)}</small></div><input type="number" id="w${i}" value="${h.w}" min="0" max="100" step="1" aria-label="Weight ${i+1} percent"><button type="button" class="x" data-i="${i}" aria-label="Remove ${esc(h.t||'row')}">×</button></div>`).join('');updTot()}
-function readHolds(){S.hold=S.hold.map((h,i)=>({t:clean($('#t'+i).value),w:Math.max(0,+$('#w'+i).value||0)}))}
-function updTot(){const t=S.hold.reduce((s,h)=>s+(+h.w||0),0);const b=$('#wtot');b.textContent=t+'%';b.className=Math.abs(t-100)>.01?'bad':'';b.title=Math.abs(t-100)>.01?'Weights will be scaled to 100%':''}
-$('#holds').addEventListener('input',()=>{readHolds();updTot()});
-$('#holds').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;readHolds();if(S.hold.length>1){S.hold.splice(+b.dataset.i,1);renderHolds();renderList()}});
-$('#holds').addEventListener('change',e=>{if(e.target.id&&e.target.id[0]==='t'){readHolds();renderHolds();renderList()}});
-$('#add').addEventListener('click',()=>{readHolds();if(S.hold.length>=12){$('#err').textContent='Up to 12 holdings.';return}S.hold.push({t:'',w:0});renderHolds();$('#t'+(S.hold.length-1)).focus()});
-$('#presets').innerHTML=Object.keys(PRESETS).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
-$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(data.src!=='demo'){$('#err').textContent='Presets use demo data. Switch back to demo data first.';return}S.hold=PRESETS[b.dataset.k].map(([t,w])=>({t,w}));renderHolds();run()});
-function renderPeriod(){document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===S.years))}
-$('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.years=+b.dataset.y;renderPeriod();readHolds();run()});
-$('#val').value=S.val;
-$('#val').addEventListener('change',()=>{S.val=Math.max(0,+$('#val').value||0);save();if(R){renderTiles();calcStress()}});
-$('#form').addEventListener('submit',e=>{e.preventDefault();readHolds();S.val=Math.max(0,+$('#val').value||0);run()});
-$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#code').textContent);$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Select the code to copy'}setTimeout(()=>$('#copy').textContent='Copy code',1800)});
-
-/* CSV upload */
-$('#csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const msg=$('#csvMsg');
-  try{const txt=await f.text();const rows=txt.trim().split(/\r?\n/).map(l=>l.split(','));const head=rows[0].map(h=>clean(h.replace(/"/g,'')));const tick=head.slice(1).filter(Boolean);if(!tick.length)throw new Error('no ticker columns');
-    const recs=[];for(const r of rows.slice(1)){const m=String(r[0]).match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)continue;recs.push({d:new Date(+m[1],+m[2]-1,+m[3],12),v:r.slice(1).map(x=>parseFloat(x))})}
-    recs.sort((a,b)=>a.d-b.d);if(recs.length<60)throw new Error('need at least 60 rows of prices');
-    const prices={};head.slice(1).forEach((t,j)=>{if(!t)return;let last=NaN;const col=recs.map(r=>{const v=r.v[j];if(isFinite(v)&&v>0)last=v;return last});const first=col.find(isFinite);prices[t]=col.map(v=>isFinite(v)?v:first)});
-    data={dates:recs.map(r=>r.d),prices,src:'csv'};
-    const w=Math.floor(100/tick.length);const nn=Math.min(12,tick.length),w2=Math.floor(100/nn);S.hold=tick.slice(0,12).map((t,i)=>({t,w:i===0?100-w2*(nn-1):w2}));
-    renderHolds();msg.innerHTML=`Loaded ${recs.length} days for ${tick.length} tickers. <button type="button" class="linkbtn" id="demoBack">Back to demo data</button>`;
-    $('#srcNote').textContent='Using your uploaded prices: '+f.name;run();
-  }catch(err){msg.textContent='Could not read that file: '+err.message+'.'}});
-document.addEventListener('click',e=>{if(e.target.id!=='demoBack')return;data={dates:DEMO_DATES,prices:{},src:'demo'};$('#csvMsg').textContent='';$('#csv').value='';$('#srcNote').textContent='Prices shown are simulated demo data. Upload a CSV for real prices.';S.hold=PRESETS['Multi-asset'].map(([t,w])=>({t,w}));renderHolds();run()});
-
-
-/* asset picker */
-let cat='All';
-const cats=['All',...Object.keys(CLASSES)];
-$('#cats').innerHTML=cats.map(c=>`<button type="button" role="tab" data-c="${c}" aria-selected="${c===cat}">${c}${c==='All'?'':' · '+CLASSES[c].a.split(';').length}</button>`).join('');
-$('#catl').innerHTML=CAT.map(a=>`<option value="${esc(a.t)}">${esc(a.n)}</option>`).join('');
-$('#nAssets').textContent=CAT.length;$('#nClasses').textContent='assets across '+(cats.length-1)+' types';
-function renderList(){const q=$('#q').value.trim().toLowerCase();const held=new Set(S.hold.map(h=>h.t));
-  let L=CAT.filter(a=>(cat==='All'||a.c===cat)&&(!q||a.t.toLowerCase().includes(q)||a.n.toLowerCase().includes(q)||a.s.toLowerCase().includes(q)));
-  let h=L.slice(0,80).map(a=>`<button type="button" class="opt${held.has(a.t)?' in':''}" data-t="${esc(a.t)}" role="option" aria-selected="${held.has(a.t)}"><div><b>${esc(a.s)}</b><span>${esc(a.n)}${a.s!==a.t?' · '+esc(a.t):''}</span></div><em>${held.has(a.t)?'Added':esc(a.c)}</em></button>`).join('');
-  const cq=clean($('#q').value);if(cq&&!BYSYM[cq])h+=`<button type="button" class="opt" data-t="${esc(cq)}"><div><b>${esc(cq)}</b><span>Add as a custom Yahoo Finance symbol</span></div><em>Custom</em></button>`;
-  $('#list').innerHTML=h||'<p>No matches.</p>'}
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.setAttribute('aria-selected',x===b));renderList()});
-$('#q').addEventListener('input',renderList);
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;readHolds();const t=b.dataset.t;const err=$('#err');err.textContent='';
-  const i=S.hold.findIndex(h=>h.t===t);if(i>=0){if(S.hold.length>1)S.hold.splice(i,1)}
-  else{if(S.hold.length>=12){err.textContent='Up to 12 holdings. Remove one first.';return}const used=S.hold.reduce((s,h)=>s+h.w,0);S.hold=S.hold.filter(h=>h.t);S.hold.push({t,w:used<100?Math.min(100-used,25):10})}
-  renderHolds();renderList();run()});
-function renderCode(){const ts=S.hold.filter(h=>h.t).map(h=>'"'+h.t+'"');$('#code').textContent=`import yfinance as yf\nyf.download([${ts.join(', ')}],\n  period="5y")["Close"].to_csv("prices.csv")`}
-
-/* analysis options */
-function renderOpts(){document.querySelectorAll('#conf button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.opt.conf));document.querySelectorAll('#sens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.opt.sens));$('#win').value=S.opt.win;$('#cur').value=S.opt.cur;$('#bench').value=S.opt.bench;$('#valL').textContent='Portfolio value ('+CUR[S.opt.cur][0]+')';$('#navCur').value=S.opt.cur}
-$('#conf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.opt.conf=+b.dataset.v;renderOpts();readHolds();run()});
-$('#sens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.opt.sens=b.dataset.v;renderOpts();readHolds();run()});
-$('#win').addEventListener('change',()=>{S.opt.win=+$('#win').value;readHolds();run()});
-$('#cur').addEventListener('change',()=>{S.opt.cur=$('#cur').value;renderOpts();readHolds();run()});
-$('#bench').addEventListener('change',()=>{S.opt.bench=$('#bench').value;readHolds();run()});
-function run(){
-  renderList();const err=$('#err');err.textContent='';
-  const hold=S.hold.filter(h=>h.t&&h.w>0);
-  if(!hold.length){err.textContent='Add at least one ticker with a weight above 0.';return}
-  const seen=new Set();for(const h of hold){if(seen.has(h.t)){err.textContent=label(h.t)+' is listed twice.';return}seen.add(h.t)}
-  if(data.src==='demo'){for(const h of hold)if(!data.prices[h.t])data.prices[h.t]=simulate(h.t)}
-  else{const miss=hold.filter(h=>!data.prices[h.t]).map(h=>h.t);if(miss.length){err.textContent='Not in your CSV: '+miss.join(', ');return}}
-  save();renderCode();
-  R=analyze(hold,S.years);shown.clear();R.assets.forEach(a=>shown.add(a.t));
-  renderAll();
-}
-
-/* ---------- render ---------- */
-function renderAll(){updW();renderStress();renderPreview();renderDash();buildAct();renderRep();const na=R.assets.reduce((s2,a)=>s2+a.an.length,0);$('#navAlerts').textContent=na||'';renderGauge();renderTiles();renderToggles();drawPrice();drawDD();renderHM();renderAssets();renderAnoms()}
-function renderPreview(){$('#pvVar').textContent=pct(R.port.var,2);$('#mHold').innerHTML=[...R.assets].sort((a,b)=>b.w-a.w).slice(0,7).map(a=>`<div class="mh"><b>${esc(label(a.t))}</b><span>${pct(a.w,0)}</span></div>`).join('');const LA=[];R.assets.forEach(a=>a.an.forEach(m=>LA.push({t:a.t,d:R.dates[m.i+1],r:Math.exp(m.r)-1})));LA.sort((a,b)=>b.d-a.d);$('#mAn').innerHTML=LA.slice(0,3).map(l=>`<div class="mh"><b>${esc(label(l.t))}</b><span style="color:var(--hi)">${pct(l.r,1)}</span></div>`).join('')||'<p class="mh">None</p>';
-  $('#pcSub').textContent='Each holding and the weighted portfolio, rebased to 100.'+(R.bench?` Dashed line: ${label(R.bench.t)}, ${R.bench.ret>=0?'+':''}${pct(R.bench.ret)} vs portfolio ${R.port.ret>=0?'+':''}${pct(R.port.ret)}.`:'');const[b,c]=bandOf(R.score);$('#pvScore').textContent=R.score;const ch=$('#pvChip');ch.textContent=b+' risk';ch.style.background=c;ch.style.color='#0a0c10';
-  $('#pvName').textContent=(R.assets.length>3?R.assets.slice(0,3).map(a=>label(a.t)).join(', ')+' +'+(R.assets.length-3):R.assets.map(a=>label(a.t)).join(', '))+' · '+R.years+(R.years>1?' years':' year');
-  $('#pvVol').textContent=pct(R.port.vol);$('#pvMdd').textContent='−'+pct(R.port.mdd);$('#pvAn').textContent=R.port.an.length;drawMini()}
-function arc(a0,a1,r){const p=a=>[100+r*Math.cos(a*Math.PI/180),100-r*Math.sin(a*Math.PI/180)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
-function renderGauge(){const s=R.score,[b,c,t]=bandOf(s),A=v=>180-v*1.8,na=A(s)*Math.PI/180;
-  $('#gauge').innerHTML=`<path d="${arc(180,A(35)+1,80)}" stroke="var(--lo)" stroke-width="16" fill="none" opacity=".9"/><path d="${arc(A(35)-1,A(65)+1,80)}" stroke="var(--md)" stroke-width="16" fill="none" opacity=".9"/><path d="${arc(A(65)-1,0,80)}" stroke="var(--hi)" stroke-width="16" fill="none" opacity=".9"/><circle cx="${(100+80*Math.cos(na)).toFixed(1)}" cy="${(100-80*Math.sin(na)).toFixed(1)}" r="11" fill="#0a0c10" stroke="#eef1f5" stroke-width="4"/><text x="100" y="98" text-anchor="middle" fill="#eef1f5" font-family="Geist" font-weight="700" font-size="44">${s}</text><text x="100" y="115" text-anchor="middle" fill="#9ba4b0" font-size="12">out of 100</text>`;
-  const bl=$('#bandL');bl.textContent=b+' risk';bl.style.color=c;$('#bandP').textContent=t}
-function renderTiles(){const p=R.port,D=R.dates;const val=S.val;
-  const T=[['Annualized volatility',pct(p.vol),'Typical yearly swing in value'],['Maximum drawdown','−'+pct(p.mdd),`${fm(D[p.peak])} peak to ${fm(D[p.trough])} low`],[`${Math.round(S.opt.conf*100)}% one-day VaR`,val?inr(p.var*val):pct(p.var,2),`${pct(p.var,2)} or more lost on 1 day in ${Math.round(1/(1-S.opt.conf))}`],['Abnormal drops',String(p.an.length),`${pct(R.rate,1)} of portfolio days · ${R.assets.reduce((s2,a)=>s2+a.an.length,0)} across holdings`]];
-  $('#tiles').innerHTML=T.map(t=>`<div class="tile"><small>${t[0]}</small><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div>`).join('')}
-function renderToggles(){$('#toggles').innerHTML=R.assets.map(a=>`<button type="button" data-t="${esc(a.t)}" aria-pressed="${shown.has(a.t)}"><i style="background:${a.c}"></i>${esc(label(a.t))}</button>`).join('')}
-$('#toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;shown.has(t)?shown.delete(t):shown.add(t);b.setAttribute('aria-pressed',shown.has(t));drawPrice()});
-
-function scaleY(vals,top,bot){let lo=Infinity,hi=-Infinity;for(const v of vals)for(const x of v){if(x<lo)lo=x;if(x>hi)hi=x}const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;return{lo,hi,y:v=>bot-(v-lo)/(hi-lo)*(bot-top)}}
-function ticks(lo,hi,n){const step0=(hi-lo)/n,mag=10**Math.floor(Math.log10(step0)),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)out.push(+v.toFixed(6));return out}
-const path=(vals,x,y)=>'M'+vals.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L');
-
-function drawPrice(){const svg=$('#pc');if(!R)return;const Wd=svg.clientWidth||600,H=svg.clientHeight||360,narrow=Wd<520;const pl=40,pr=narrow?12:92,pt=12,pb=28;const n=R.dates.length;
-  const vis=R.assets.filter(a=>shown.has(a.t));const{lo,hi,y}=scaleY([R.port.norm,...vis.map(a=>a.norm),...(R.bench?[R.bench.norm]:[])],pt,H-pb);const x=i=>pl+i/(n-1)*(Wd-pl-pr);
-  let g='';for(const v of ticks(lo,hi,4))g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#272c35"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" fill="#9ba4b0" font-size="12">${v}</text>`;
-  const xt=narrow?3:6;for(let k=0;k<=xt;k++){const i=Math.round(k*(n-1)/xt);g+=`<text x="${x(i)}" y="${H-8}" text-anchor="${k===0?'start':k===xt?'end':'middle'}" fill="#9ba4b0" font-size="12">${fm(R.dates[i])}</text>`}
-  g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(100)}" y2="${y(100)}" stroke="#3a414d" stroke-dasharray="3 4"/>`;
-  for(const a of vis)g+=`<path d="${path(a.norm,x,y)}" fill="none" stroke="${a.c}" stroke-width="1.3" opacity=".8"/>`;
-  if(R.bench)g+=`<path d="${path(R.bench.norm,x,y)}" fill="none" stroke="#a09fb3" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-  g+=`<path d="${path(R.port.norm,x,y)}" fill="none" stroke="#eef1f5" stroke-width="2.6"/>`;
-  for(const a of vis)for(const m of a.an){const i=m.i+1;g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(a.norm[i]).toFixed(1)}" r="4.2" fill="#ff5a4e" stroke="#0a0c10" stroke-width="1.5"/>`}
-  if(!narrow){const L=[{t:'Portfolio',v:R.port.norm[n-1],c:'#eef1f5'},...(R.bench?[{t:label(R.bench.t),v:R.bench.norm[n-1],c:'#a09fb3'}]:[]),...vis.map(a=>({t:label(a.t),v:a.norm[n-1],c:a.c}))].map(l=>({...l,yy:y(l.v)})).sort((a,b)=>a.yy-b.yy);for(let i=1;i<L.length;i++)if(L[i].yy-L[i-1].yy<15)L[i].yy=L[i-1].yy+15;const over=L.length?L[L.length-1].yy-(H-pb):0;if(over>0)L.forEach(l=>l.yy-=over);
-    for(const l of L)g+=`<text x="${Wd-pr+8}" y="${(l.yy+4).toFixed(1)}" fill="${l.c}" font-size="12" font-family="Geist Mono" font-weight="${l.t==='Portfolio'?600:400}">${esc(l.t.length>10?l.t.slice(0,9)+'…':l.t)}</text>`}
-  g+=`<line id="xh" y1="${pt}" y2="${H-pb}" stroke="#9ba4b0" stroke-width="1" style="display:none"/><rect x="${pl}" y="0" width="${Wd-pl-pr}" height="${H}" fill="transparent" id="hov"/>`;
-  svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g;svg._x=x;svg._pl=pl;svg._pr=pr;svg._W=Wd}
-function hover(e){const svg=$('#pc'),tip=$('#tip');if(!R)return;const rc=svg.getBoundingClientRect();const px=e.clientX-rc.left;const n=R.dates.length;const i=Math.round(Math.max(0,Math.min(1,(px-svg._pl)/(svg._W-svg._pl-svg._pr)))*(n-1));const xh=$('#xh');if(!xh)return;const X=svg._x(i);xh.setAttribute('x1',X);xh.setAttribute('x2',X);xh.style.display='';
-  const rows=[['Portfolio',R.port.norm[i],'#eef1f5'],...(R.bench?[[label(R.bench.t)+' (benchmark)',R.bench.norm[i],'#a09fb3']]:[]),...R.assets.filter(a=>shown.has(a.t)).map(a=>[label(a.t),a.norm[i],a.c])];const flagged=R.assets.filter(a=>a.an.some(m=>m.i+1===i)).map(a=>label(a.t));
-  tip.innerHTML=`<p class="d">${fd(R.dates[i])}</p>`+rows.map(r=>`<div><span style="color:${r[2]}">${esc(r[0])}</span><span>${r[1].toFixed(1)}</span></div>`).join('')+(flagged.length?`<p style="color:var(--hi);margin-top:4px">Abnormal drop: ${esc(flagged.join(', '))}</p>`:'');
-  tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,X+14),rc.width-tw)+'px';if(X+14+tw>rc.width)tip.style.left=Math.max(0,X-14-tw)+'px';tip.style.top='10px'}
-$('#pc').addEventListener('pointermove',hover);$('#pc').addEventListener('pointerdown',hover);
-$('#pc').addEventListener('pointerleave',()=>{$('#tip').style.display='none';const xh=$('#xh');if(xh)xh.style.display='none'});
-
-function drawDD(){const svg=$('#dd');if(!R)return;const Wd=svg.clientWidth||400,H=svg.clientHeight||170,pl=40,pr=8,pt=8,pb=24,n=R.dates.length;const dd=R.port.dd;const lo=Math.min(-.02,Math.min(...dd)*1.08);const x=i=>pl+i/(n-1)*(Wd-pl-pr),y=v=>pt+(v/lo)*(H-pt-pb);
-  let g='';for(const v of ticks(lo*100,0,3))g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v/100)}" y2="${y(v/100)}" stroke="#272c35"/><text x="${pl-6}" y="${y(v/100)+4}" text-anchor="end" fill="#9ba4b0" font-size="12">${v}%</text>`;
-  g+=`<path d="${path(dd,x,y)}L${x(n-1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="rgba(255,90,78,.22)"/><path d="${path(dd,x,y)}" fill="none" stroke="#ff5a4e" stroke-width="1.6"/>`;
-  const ti=R.port.trough;g+=`<circle cx="${x(ti)}" cy="${y(dd[ti])}" r="4" fill="#eef1f5"/><text x="${Math.min(Math.max(x(ti),pl+40),Wd-60)}" y="${Math.min(y(dd[ti])+18,H-pb-2)}" text-anchor="middle" fill="#eef1f5" font-size="12">−${pct(R.port.mdd)}</text>`;
-  for(let k=0;k<=3;k++){const i=Math.round(k*(n-1)/3);g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${k===0?'start':k===3?'end':'middle'}" fill="#9ba4b0" font-size="12">${fm(R.dates[i])}</text>`}
-  svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g;
-  $('#ddSub').textContent=`Worst fall −${pct(R.port.mdd)}, from ${fd(R.dates[R.port.peak])} to ${fd(R.dates[ti])}.`}
-function drawMini(){const svg=$('#mini');if(!R)return;const Wd=svg.clientWidth||400,H=svg.clientHeight||210,n=R.dates.length;const v=R.port.norm;const{y}=scaleY([v],10,H-10);const x=i=>4+i/(n-1)*(Wd-8);
-  let g=`<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5" stop-opacity=".16"/><stop offset="1" stop-color="#eef1f5" stop-opacity="0"/></linearGradient></defs><path d="${path(v,x,y)}L${x(n-1)} ${H}L${x(0)} ${H}Z" fill="url(#mg)"/><path d="${path(v,x,y)}" fill="none" stroke="#eef1f5" stroke-width="2"/>`;
-  for(const m of R.port.an){const i=m.i+1;g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v[i]).toFixed(1)}" r="4.5" fill="#ff5a4e" stroke="#14171d" stroke-width="2"/>`}
-  svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g}
-
-function renderHM(){const A=R.assets,k=A.length;const el=$('#hm');el.style.gridTemplateColumns=`minmax(72px,auto) repeat(${k},minmax(46px,1fr))`;el.style.minWidth=(80+k*49)+'px';
-  let h='<div></div>'+A.map(a=>`<div class="h ch" title="${esc(a.t)}">${esc(label(a.t).slice(0,5))}</div>`).join('');
-  A.forEach((a,i)=>{h+=`<div class="h" title="${esc(a.t)}">${esc(label(a.t).slice(0,9))}</div>`;R.C[i].forEach(c=>{const bg=c>=0?`rgba(255,90,78,${(.08+c*.82).toFixed(2)})`:`rgba(127,224,201,${(.08-c*.82).toFixed(2)})`;h+=`<div style="background:${bg};color:${c>.55?'#fff':'#dfe4ea'}">${c.toFixed(2)}</div>`})});el.innerHTML=h;
-  let s=0,m=0;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){s+=R.C[i][j];m++}const av=m?s/m:1;
-  $('#divNote').textContent=k<2?'Add a second holding to see diversification.':`Average pairwise correlation ${av.toFixed(2)}: ${av>.6?'holdings tend to fall together, so diversification is weak.':av>.3?'diversification is moderate.':'holdings move fairly independently, which spreads risk.'}`}
-function renderAssets(){const mx=Math.max(...R.assets.map(a=>a.vol));
-  $('#assetT').innerHTML=`<thead><tr><th>Asset</th><th class="n">Weight</th><th>Volatility</th><th class="n">Max drawdown</th><th class="n">VaR ${Math.round(S.opt.conf*100)}%</th><th class="n">Abnormal drops</th></tr></thead><tbody>`+R.assets.map(a=>`<tr><td class="t"><span style="color:${a.c}">●</span> ${esc(label(a.t))}<small style="display:block;font:13px 'Geist',sans-serif;color:var(--mute)">${esc(info(a.t).c)}</small></td><td class="n">${pct(a.w,0)}</td><td><span class="mono">${pct(a.vol)}</span><div class="bar"><i style="width:${(a.vol/mx*100).toFixed(1)}%"></i></div></td><td class="n">−${pct(a.mdd)}</td><td class="n">${pct(a.var,2)}</td><td class="n">${a.an.length}</td></tr>`).join('')+`<tr><td class="t">Portfolio</td><td class="n">100%</td><td><span class="mono">${pct(R.port.vol)}</span></td><td class="n">−${pct(R.port.mdd)}</td><td class="n">${pct(R.port.var,2)}</td><td class="n">${R.port.an.length}</td></tr></tbody>`}
-function renderAnoms(){const L=[];R.assets.forEach(a=>a.an.forEach(m=>L.push({t:a.t,c:a.c,d:R.dates[m.i+1],r:Math.exp(m.r)-1,s:m.s})));L.sort((a,b)=>b.d-a.d);
-  $('#anT').innerHTML=L.length?`<thead><tr><th>Date</th><th>Asset</th><th class="n">Daily return</th><th class="n">Anomaly score</th></tr></thead><tbody>`+L.slice(0,10).map(l=>`<tr><td>${fd(l.d)}</td><td class="t"><span style="color:${l.c}">●</span> ${esc(label(l.t))}</td><td class="n" style="color:var(--hi)">${pct(l.r,2)}</td><td class="n">${l.s.toFixed(2)}</td></tr>`).join('')+'</tbody>'+(L.length>10?`<caption style="caption-side:bottom;text-align:left;color:var(--mute);font-size:13px;padding-top:10px">Showing the 10 most recent of ${L.length} flagged days.</caption>`:''):'<tbody><tr><td style="color:var(--mute)">No abnormal drops in this period.</td></tr></tbody>'}
-
-const WN=[['vol','Volatility'],['mdd','Maximum drawdown'],['var','Value-at-Risk'],['an','Abnormal drop rate']];
-$('#wts').innerHTML=WN.map(([k,n])=>`<div class="wsl"><label for="w_${k}" style="margin:0;color:var(--ink);font-size:15px">${n}</label><input type="range" id="w_${k}" min="0" max="60" step="5" value="${W[k]}"><output id="o_${k}"></output></div>`).join('');
-function updW(){const t=W.vol+W.mdd+W.var+W.an||1;WN.forEach(([k])=>{$('#o_'+k).textContent=Math.round(W[k]/t*100)+'%'});if(!R)return;R.score=scoreOf(R.parts);renderPreview();renderGauge();const[b,c]=bandOf(R.score);$('#lsScore').textContent=R.score;const ch=$('#lsChip');ch.textContent=b+' risk';ch.style.background=c;ch.style.color='#0a0c10'}
-$('#wts').addEventListener('input',e=>{const k=e.target.id.slice(2);if(!(k in W))return;W[k]=+e.target.value;updW()});
-$('#wReset').addEventListener('click',()=>{Object.assign(W,W0);WN.forEach(([k])=>$('#w_'+k).value=W[k]);updW()});
-
-/* stress test */
-const TYPES=['US stocks','Indian stocks','Indices','ETFs and funds','Crypto','Commodities','Gold and silver','Bonds','REITs','Currencies','Custom'];
-const SCN={
- '2008 financial crisis':{d:'Global banking crisis, Sep 2008 to Mar 2009. Stocks and property crashed, Treasuries and gold held up, the rupee fell.',v:{'US stocks':-45,'Indian stocks':-55,'Indices':-45,'ETFs and funds':-42,'Crypto':-70,'Commodities':-50,'Gold and silver':5,'Bonds':12,'REITs':-60,'Currencies':20,'Custom':-40}},
- 'COVID crash 2020':{d:'Pandemic sell-off, Feb to Mar 2020. Everything fell fast, oil collapsed, long bonds rallied.',v:{'US stocks':-34,'Indian stocks':-38,'Indices':-35,'ETFs and funds':-32,'Crypto':-50,'Commodities':-40,'Gold and silver':-8,'Bonds':8,'REITs':-42,'Currencies':6,'Custom':-30}},
- 'Crypto winter 2022':{d:'Rate hikes and crypto collapses through 2022. Crypto fell hardest, US growth stocks and bonds both dropped.',v:{'US stocks':-25,'Indian stocks':-8,'Indices':-20,'ETFs and funds':-20,'Crypto':-75,'Commodities':10,'Gold and silver':-5,'Bonds':-18,'REITs':-28,'Currencies':10,'Custom':-20}},
- 'Rate hike shock':{d:'A sudden jump in interest rates. Bonds and property are hit, high-growth assets sell off.',v:{'US stocks':-15,'Indian stocks':-12,'Indices':-14,'ETFs and funds':-14,'Crypto':-35,'Commodities':-5,'Gold and silver':-6,'Bonds':-12,'REITs':-20,'Currencies':4,'Custom':-12}},
- 'Oil price spike':{d:'Supply shock that sends crude sharply higher. Oil importers like India suffer, energy commodities gain.',v:{'US stocks':-10,'Indian stocks':-18,'Indices':-12,'ETFs and funds':-10,'Crypto':-15,'Commodities':35,'Gold and silver':8,'Bonds':-4,'REITs':-10,'Currencies':6,'Custom':-10}},
- 'Custom':{d:'Set your own move for each asset type.',v:Object.fromEntries(TYPES.map(t=>[t,-20]))}};
-let scen='2008 financial crisis';const shock={...SCN[scen].v};
-const typeOf=t=>{const a=info(t);return /gold|silver/i.test(a.n)?'Gold and silver':a.c};
-$('#scen').innerHTML=Object.keys(SCN).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===scen}">${k}</button>`).join('');
-$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scen=b.dataset.k;Object.assign(shock,SCN[scen].v);document.querySelectorAll('#scen button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStress()});
-$('#sliders').addEventListener('input',e=>{const t=e.target.dataset.t;if(!t)return;shock[t]=+e.target.value;e.target.previousElementSibling.textContent=(shock[t]>0?'+':'')+shock[t]+'%';if(scen!=='Custom'){scen='Custom';document.querySelectorAll('#scen button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='Custom'));$('#scDesc').textContent='Your own scenario, starting from the last one you picked.'}calcStress()});
-function renderStress(){if(!R)return;const used=new Set(R.assets.map(a=>typeOf(a.t)));$('#scDesc').textContent=SCN[scen].d;
-  $('#sliders').innerHTML=TYPES.filter(t=>used.has(t)).map((t,i)=>`<div class="sl"><label for="sh${i}">${t}</label><output>${(shock[t]>0?'+':'')+shock[t]}%</output><input type="range" id="sh${i}" data-t="${t}" min="-90" max="50" step="1" value="${shock[t]}"></div>`).join('');calcStress()}
-function calcStress(){if(!R)return;const v=S.val||100000;let tot=0;const rows=R.assets.map(a=>{const sh=shock[typeOf(a.t)]/100;const amt=a.w*v*sh;tot+=amt;return{a,sh,amt}});
-  const mx=Math.max(...rows.map(r=>Math.abs(r.sh)),.01);
-  $('#stPct').textContent=(tot>=0?'+':'−')+pct(Math.abs(tot/v));$('#stPct').style.color=tot<0?'var(--hi)':'var(--lo)';
-  $('#stAmt').textContent=(tot>=0?'+':'−')+inr(Math.abs(tot));$('#stVal').textContent=inr(v+tot);
-  const dv=R.port.var*v;$('#stVar').textContent=tot<0&&dv>0?`That loss equals about ${Math.round(-tot/dv)} bad days at your one-day ${Math.round(S.opt.conf*100)}% VaR of ${inr(dv)}.`:'Your mix gains in this scenario.';
-  $('#stRows').innerHTML=rows.sort((x,y)=>x.amt-y.amt).map(({a,sh,amt})=>{const w=Math.abs(sh)/mx*50;return`<div class="srow"><div class="t">${esc(label(a.t))}<small>${pct(a.w,0)} · ${esc(typeOf(a.t))}</small></div><div class="track"><i style="${sh<0?`right:50%;width:${w}%;background:var(--hi)`:`left:50%;width:${w}%;background:var(--lo)`}"></i></div><div class="n" style="color:${amt<0?'var(--hi)':'var(--lo)'}">${amt<0?'−':'+'}${inr(Math.abs(amt))}</div></div>`}).join('')}
-
-
-/* header menus */
-const closeMenus=ex=>document.querySelectorAll('.ddb[aria-expanded=true],#avBtn[aria-expanded=true]').forEach(b=>{if(b!==ex)b.setAttribute('aria-expanded','false')});
-document.querySelectorAll('.ddb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const o=b.getAttribute('aria-expanded')==='true';closeMenus(b);b.setAttribute('aria-expanded',String(!o))}));
-$('#avBtn').addEventListener('click',e=>{e.stopPropagation();const o=$('#avBtn').getAttribute('aria-expanded')==='true';closeMenus();$('#avBtn').setAttribute('aria-expanded',String(!o))});
-document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenus();if(e.target.closest('.menu a,.mob a')){closeMenus();$('#mob').hidden=true;$('#burger').setAttribute('aria-expanded','false')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();$('#mob').hidden=true}});
-$('#burger').addEventListener('click',()=>{const m=$('#mob');m.hidden=!m.hidden;$('#burger').setAttribute('aria-expanded',String(!m.hidden))});
-$('#navCur').addEventListener('change',()=>{S.opt.cur=$('#navCur').value;renderOpts();readHolds();run()});
-
-/* who it's for */
-$('#who').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;if(data.src!=='demo'){$('#err').textContent='Presets use demo data. Switch back to demo data first.';location.hash='analyze';return}S.hold=PRESETS[b.dataset.p].map(([t,w])=>({t,w}));S.opt.bench=b.dataset.b||'';if(b.dataset.p==='Crypto')S.opt.sens='high';renderHolds();renderOpts();run();document.getElementById('analyze').scrollIntoView({behavior:'smooth'})});
-
-/* pricing toggle */
-$('.bill').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const y=b.dataset.b==='y';document.querySelectorAll('.bill button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.pr b').forEach(x=>x.textContent='₹'+(+x.dataset[y?'y':'m']).toLocaleString('en-IN'));document.querySelectorAll('.pr .per').forEach(x=>x.textContent=y?'/year':'/month')});
-
-/* accounts (preview: kept in this browser only, never the password) */
-let user=null;try{user=JSON.parse(localStorage.getItem('risksight_user')||'null')}catch(e){}
-function renderUser(){const on=!!(user&&user.name);$('#sideUser').innerHTML=on?`<span class="av2" style="display:grid;place-items:center">${esc(user.name.trim()[0].toUpperCase())}</span><div style="min-width:0">${esc(user.name)}<small>${esc(user.email)}</small></div>`:`<span class="av2" style="display:grid;place-items:center;background:rgba(255,255,255,.06);border-color:var(--line)">G</span><div>Guest<small><a href="#login" style="color:var(--acch)">Log in to save</a></small></div>`;$('#acct').hidden=!on;$('#navLogin').hidden=on;$('#navSign').hidden=on;if(on){$('#avBtn').textContent=user.name.trim()[0].toUpperCase();$('#amName').textContent=user.name+' · '+user.email}}
-$('#signOut').addEventListener('click',()=>{user=null;try{localStorage.removeItem('risksight_user')}catch(e){}closeMenus();renderUser()});
-let mode='login',resetting=false;
-function setMode(m){mode=m;resetting=false;const su=m==='signup';$('#tabL').classList.toggle('on',!su);$('#tabS').classList.toggle('on',su);
-  $('#aTitle').textContent=su?'Create your account':'Welcome back';$('#aSub').textContent=su?'Save portfolios, custom scenarios and score weights.':'Log in to see your saved portfolios and risk scores.';
-  $('#fName').hidden=!su;$('#fTerms').hidden=!su;$('#fRem').hidden=su;$('#fPass').hidden=false;$('#forgot').hidden=su;$('#meter').hidden=!su;$('#pHint').textContent='';$('#aPass').autocomplete=su?'new-password':'current-password';
-  $('#aGo').textContent=su?'Create account':'Log in';$('#aErr').textContent='';$('#aErr').style.color='';
-  $('#aSwitch').innerHTML=su?'Already have an account? <a href="#login">Log in</a>':'New to RiskSight? <a href="#signup">Create an account</a>'}
-$('#forgot').addEventListener('click',()=>{resetting=true;$('#aTitle').textContent='Reset your password';$('#aSub').textContent='Enter your email and we will show the next step.';$('#fPass').hidden=true;$('#fRem').hidden=true;$('#aGo').textContent='Send reset link';$('#aErr').textContent=''});
-$('#eye').addEventListener('click',()=>{const i=$('#aPass'),sh=i.type==='password';i.type=sh?'text':'password';$('#eye').textContent=sh?'Hide':'Show';$('#eye').setAttribute('aria-label',sh?'Hide password':'Show password')});
-$('#aPass').addEventListener('input',()=>{if(mode!=='signup')return;const v=$('#aPass').value;let sc=0;if(v.length>=8)sc++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))sc++;if(/\d/.test(v))sc++;if(/[^A-Za-z0-9]/.test(v)||v.length>=14)sc++;const col=['#ff5a5f','#f2b33d','#a194ff','#34c77b'][Math.max(0,sc-1)];document.querySelectorAll('#meter i').forEach((x,k)=>x.style.background=k<sc?col:'');$('#pHint').textContent=v?['Too weak','Weak','Good','Strong','Very strong'][sc]:''});
-$('#aF').addEventListener('submit',e=>{e.preventDefault();const er=$('#aErr');er.style.color='';const em=$('#aEmail').value.trim(),pw=$('#aPass').value,nm=$('#aName').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Enter a valid email address.';return}
-  if(resetting){er.style.color='var(--mute)';er.textContent='Password reset needs the backend. In this preview no email is sent.';return}
-  if(pw.length<8){er.textContent='Password must be at least 8 characters.';return}
-  if(mode==='signup'){if(!nm){er.textContent='Enter your name.';return}if(!$('#aTerms').checked){er.textContent='Please tick the box to continue.';return}}
-  user={name:mode==='signup'?nm:(user&&user.email===em?user.name:em.split('@')[0]),email:em};
-  try{if(mode==='signup'||$('#aRem').checked)localStorage.setItem('risksight_user',JSON.stringify(user))}catch(e){}
-  $('#aPass').value='';renderUser();location.hash='analyze'});
-
-/* routing between site and auth page */
-function route(){const h=location.hash.slice(1);const au=h==='login'||h==='signup';$('#auth').hidden=!au;$('#hdr').hidden=au;document.querySelector('main').hidden=au;document.querySelector('footer').hidden=au;
-  if(au){setMode(h);window.scrollTo(0,0);if(R){const[b,c]=bandOf(R.score);$('#aScore').textContent=R.score;const ch=$('#aChip');ch.textContent=b+' risk';ch.style.background=c;ch.style.color='#0a0c10';$('#aVol').textContent=pct(R.port.vol);$('#aMdd').textContent='−'+pct(R.port.mdd)}setTimeout(()=>$(h==='signup'?'#aName':'#aEmail').focus(),50)}
-  else{drawPrice();drawDD();drawMini();drawDC();const el=h&&document.getElementById(h);if(el)requestAnimationFrame(()=>el.scrollIntoView())}}
-window.addEventListener('hashchange',route);
-
-/* ---------- app shell: views ---------- */
-let view='dash';
-function showView(v){view=v;document.querySelectorAll('.side .sv[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v)}
-$('.side').addEventListener('click',e=>{const b=e.target.closest('.sv[data-v]');if(b)showView(b.dataset.v)});
-$('#dAdd').addEventListener('click',()=>{showView('hold');$('#q').focus()});
-$('#dCsv').addEventListener('click',()=>{showView('hold');$('#csv').scrollIntoView({block:'center'});$('#csv').focus()});
-let lastRun=Date.now();
-const updTxt=()=>{const m=Math.floor((Date.now()-lastRun)/60000);$('#dUpd').textContent=m<1?'Updated just now':'Updated '+m+'m ago'};
-setInterval(updTxt,30000);
-$('#dRef').addEventListener('click',()=>{readHolds();run()});
-$('#perBtn').addEventListener('click',e=>{e.stopPropagation();const b=$('#perBtn');b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))});
-$('#pmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.years=+b.dataset.y;$('#perBtn').setAttribute('aria-expanded','false');renderPeriod();readHolds();run()});
-$('#fBtn').addEventListener('click',e=>{e.stopPropagation();const b=$('#fBtn');b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))});
-document.addEventListener('click',e=>{if(!e.target.closest('.dd2')){$('#perBtn').setAttribute('aria-expanded','false');$('#fBtn').setAttribute('aria-expanded','false')}});
-const shortM=v=>{const c=CUR[S.opt.cur]||CUR.INR,a=Math.abs(v),sg=v<0?'−':'';if(S.opt.cur==='INR'){if(a>=1e7)return sg+c[0]+(a/1e7).toFixed(1)+'Cr';if(a>=1e5)return sg+c[0]+(a/1e5).toFixed(1)+'L'}if(a>=1e6)return sg+c[0]+(a/1e6).toFixed(1)+'M';if(a>=1e3)return sg+c[0]+(a/1e3).toFixed(0)+'k';return sg+c[0]+a.toFixed(0)};
-
-/* dashboard value card + chart */
-let ctab='val';
-$('#ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ctab=b.dataset.c;document.querySelectorAll('#ctabs button').forEach(x=>x.setAttribute('aria-selected',x===b));drawDC()});
-function dcSeries(){const n=R.dates.length,v=R.port.norm;if(ctab==='val')return{d:v.map(x=>x*S.val/100),f:shortM,ff:inr};if(ctab==='dd')return{d:R.port.dd.map(x=>x*100),f:x=>x.toFixed(0)+'%',ff:x=>x.toFixed(1)+'%'};
-  const lr=v.slice(1).map((x,i)=>Math.log(x/v[i]));if(ctab==='vol'){const rs=rollStd(lr,S.opt.win).map(x=>x*Math.sqrt(252)*100);return{d:[rs[0],...rs],f:x=>x.toFixed(0)+'%',ff:x=>x.toFixed(1)+'% a year'}}
-  const r=v.slice(1).map((x,i)=>(x/v[i]-1)*100);return{d:[0,...r],f:x=>x.toFixed(1)+'%',ff:x=>(x>0?'+':'')+x.toFixed(2)+'%',bars:true}}
-function drawDC(){const svg=$('#dc');if(!R)return;const W=svg.clientWidth||600,H=svg.clientHeight||230,pl=58,pr=14,pt=10,pb=26,n=R.dates.length;const S2=dcSeries(),d=S2.d;
-  let lo=Math.min(...d),hi=Math.max(...d);if(S2.bars||ctab==='dd'){hi=Math.max(hi,0);lo=Math.min(lo,0)}const pd=(hi-lo)*.08||1;lo-=ctab==='dd'?pd:pd;hi+=ctab==='dd'?0:pd;
-  const x=i=>pl+i/(n-1)*(W-pl-pr),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);let g='';
-  for(const t of ticks(lo,hi,4))g+=`<text x="${pl-10}" y="${y(t)+4}" text-anchor="end" fill="#a09fb3" font-size="12">${esc(S2.f(t))}</text>`;
-  g+=`<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${H-pb}" stroke="rgba(255,255,255,.12)"/><line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="rgba(255,255,255,.12)"/>`;
-  const xt=W<500?3:6;for(let k=0;k<=xt;k++){const i=Math.round(k*(n-1)/xt);g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${k===0?'start':k===xt?'end':'middle'}" fill="#a09fb3" font-size="12">${fm(R.dates[i])}</text>`}
-  if(S2.bars){const bw=Math.max(1,(W-pl-pr)/n*.8);const flagged=new Set(R.port.an.map(m=>m.i+1));for(let i=1;i<n;i++){const v=d[i];g+=`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${Math.min(y(v),y(0)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y(v)-y(0))).toFixed(1)}" fill="${flagged.has(i)?'#ff5a5f':v>=0?'rgba(52,199,123,.6)':'rgba(255,255,255,.35)'}"/>`}}
-  else{if(ctab==='dd')g+=`<path d="${path(d,x,y)}L${x(n-1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="rgba(255,90,95,.14)"/>`;g+=`<path d="${path(d,x,y)}" fill="none" stroke="${ctab==='dd'?'#ff5a5f':'#6e5bff'}" stroke-width="2.2" stroke-linejoin="round"/>`}
-  g+=`<g id="dch" style="display:none"><line id="dcl" y1="${pt}" y2="${H-pb}" stroke="#6e5bff" stroke-dasharray="4 4" stroke-width="1.5"/><circle id="dcc" r="5" fill="#fff" stroke="#6e5bff" stroke-width="2"/></g>`;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;svg._m={x,y,pl,pr,W,d,S2}}
-function dcHover(e){const svg=$('#dc'),m=svg._m;if(!m||!R)return;const rc=svg.getBoundingClientRect(),n=R.dates.length;const i=Math.round(Math.max(0,Math.min(1,(e.clientX-rc.left-m.pl)/(m.W-m.pl-m.pr)))*(n-1));const X=m.x(i),Y=m.y(m.d[i]);
-  $('#dch').style.display='';$('#dcl').setAttribute('x1',X);$('#dcl').setAttribute('x2',X);$('#dcc').setAttribute('cx',X);$('#dcc').setAttribute('cy',Y);
-  const t=$('#dtip');t.innerHTML=`<p class="d">${fd(R.dates[i])}</p><div><span style="color:#a194ff">●</span><span>${esc(m.S2.ff(m.d[i]))}</span></div>`;t.style.display='block';const tw=t.offsetWidth;t.style.left=(X+12+tw>rc.width?X-12-tw:X+12)+'px';t.style.top=Math.max(0,Y-50)+'px'}
-$('#dc').addEventListener('pointermove',dcHover);$('#dc').addEventListener('pointerdown',dcHover);
-$('#dc').addEventListener('pointerleave',()=>{$('#dtip').style.display='none';const h=$('#dch');if(h)h.style.display='none'});
-function renderDash(){const v=R.port.norm,n=v.length,now=S.val*v[n-1]/100;$('#dVal').textContent=inr(now);
-  $('#dChg').innerHTML=`<span style="color:${R.port.ret>=0?'var(--lo)':'var(--hi)'}">${R.port.ret>=0?'+':'−'}${pct(Math.abs(R.port.ret),2)}</span> since ${fd(R.dates[0])}, from ${esc(inr(S.val))}`;
-  document.querySelectorAll('#pmenu button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===S.years));lastRun=Date.now();updTxt();drawDC()}
-
-/* activity table */
-const TCOL={'US stocks':'#7fb2ff','Indian stocks':'#ffb38a','Indices':'#c2c8d0','ETFs and funds':'#7fe0c9','Crypto':'#f7d774','Commodities':'#d9a26b','Gold and silver':'#f2cf5b','Bonds':'#9ee6f5','REITs':'#ff9fc4','Currencies':'#a5d66f','Custom':'#e0b3ff'};
-let ACT=[],F={q:'',range:'21',dir:'all',types:new Set(),flag:false,big:false},sortK={k:'d',dir:-1},page=0;const sel=new Map();const PG=12;
-function buildAct(){ACT=[];const n=R.dates.length;for(const a of R.assets){const fl=new Set(a.an.map(m=>m.i+1));const ty=typeOf(a.t);for(let i=1;i<n;i++){const r=a.sr[i-1];ACT.push({k:a.t+'|'+i,i,d:R.dates[i],t:a.t,c:a.c,ty,r,p:a.P[i],imp:S.val*a.w*a.norm[i-1]/100*r,f:fl.has(i)})}}
-  const used=[...new Set(R.assets.map(a=>typeOf(a.t)))];for(const t of[...F.types])if(!used.includes(t))F.types.delete(t);
-  $('#fTypesF').innerHTML=used.map(t=>`<button type="button" data-t="${t}" aria-pressed="${F.types.has(t)}">${t}</button>`).join('');sel.clear();page=0;renderAct()}
-function filtered(){const n=R.dates.length,q=F.q.trim().toLowerCase(),from=F.range==='all'?0:n-1-+F.range;
-  return ACT.filter(x=>x.i>from&&(F.dir==='all'||(F.dir==='up'?x.r>0:x.r<0))&&(!F.types.size||F.types.has(x.ty))&&(!F.flag||x.f)&&(!F.big||Math.abs(x.r)>=.03)&&(!q||x.t.toLowerCase().includes(q)||label(x.t).toLowerCase().includes(q)||info(x.t).n.toLowerCase().includes(q)||x.ty.toLowerCase().includes(q)||fd(x.d).toLowerCase().includes(q)))
-   .sort((a,b)=>sortK.dir*((sortK.k==='d'?a.i-b.i:sortK.k==='r'?a.r-b.r:a.imp-b.imp)||a.t.localeCompare(b.t)))}
-const sg=(v,f)=>(v>=0?'+ ':'− ')+f(Math.abs(v));
-const dfmt=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
-function renderAct(){if(!R)return;const L=filtered(),pages=Math.max(1,Math.ceil(L.length/PG));page=Math.min(page,pages-1);const P=L.slice(page*PG,page*PG+PG);
-  const ar=k=>sortK.k===k?(sortK.dir<0?' ↓':' ↑'):'';const allSel=P.length&&P.every(x=>sel.has(x.k));
-  $('#atab').innerHTML=`<thead><tr><th style="width:44px"><input type="checkbox" id="selAll" aria-label="Select all on this page" ${allSel?'checked':''}></th><th><button type="button" data-s="d">Date${ar('d')}</button></th><th><button type="button" data-s="r">Move${ar('r')}</button></th><th>Asset</th><th>Type</th><th class="n">Price</th><th class="n"><button type="button" data-s="imp">Impact${ar('imp')}</button></th></tr></thead><tbody>`+
-   (P.length?P.map(x=>`<tr class="${sel.has(x.k)?'sel':''}"><td><input type="checkbox" data-k="${esc(x.k)}" aria-label="Select row" ${sel.has(x.k)?'checked':''}></td><td>${dfmt(x.d)}</td><td><div class="mv"><span class="arw ${x.r>=0?'u':'d'}">${x.r>=0?'↑':'↓'}</span>${x.f?'<span class="tg fl2">Abnormal</span>':Math.abs(x.r)>=.03?'<span class="tg">Big move</span>':''}<span class="mono" style="margin-left:auto">${x.r>=0?'+':'−'}${pct(Math.abs(x.r),2)}</span></div></td><td><span class="cp">${esc(label(x.t))}</span></td><td><span class="cp"><i style="background:${TCOL[x.ty]||'#ccc'}"></i>${esc(x.ty)}</span></td><td class="n">${x.p.toLocaleString('en-US',{maximumFractionDigits:x.p<10?4:2})}</td><td class="n">${sg(x.imp,inr)}</td></tr>`).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:28px">No moves match these filters.</td></tr>`)+'</tbody>';
-  $('#pgInfo').textContent=L.length?`Showing ${page*PG+1}–${Math.min(L.length,page*PG+PG)} of ${L.length.toLocaleString('en-IN')} moves`:'0 moves';$('#pgPrev').disabled=page===0;$('#pgNext').disabled=page>=pages-1;
-  const fc=(F.range!=='21')+(F.dir!=='all')+(F.types.size>0)+F.flag+F.big;$('#fCount').textContent=fc||'';
-  document.querySelectorAll('#fRange button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.range));document.querySelectorAll('#fDir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.dir));
-  $('#selbar').hidden=!sel.size;$('#selN').textContent=sel.size+' selected';$('#aInfo').textContent=sel.size?'':'Daily move of each holding'}
-$('#atab').addEventListener('click',e=>{const s2=e.target.closest('button[data-s]');if(s2){const k=s2.dataset.s;sortK=sortK.k===k?{k,dir:-sortK.dir}:{k,dir:-1};renderAct();return}});
-$('#atab').addEventListener('change',e=>{const c=e.target;if(c.id==='selAll'){const L=filtered().slice(page*PG,page*PG+PG);L.forEach(x=>c.checked?sel.set(x.k,x):sel.delete(x.k))}else if(c.dataset.k){const x=ACT.find(r=>r.k===c.dataset.k);c.checked?sel.set(x.k,x):sel.delete(x.k)}renderAct()});
-$('#pgPrev').addEventListener('click',()=>{page--;renderAct()});$('#pgNext').addEventListener('click',()=>{page++;renderAct()});
-$('#sBtn').addEventListener('click',()=>{const q=$('#aq');q.hidden=!q.hidden;if(!q.hidden)q.focus()});
-$('#aq').addEventListener('input',()=>{F.q=$('#aq').value;page=0;renderAct()});
-$('#fpop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.closest('#fRange'))F.range=b.dataset.v;else if(b.closest('#fDir'))F.dir=b.dataset.v;else if(b.dataset.t){F.types.has(b.dataset.t)?F.types.delete(b.dataset.t):F.types.add(b.dataset.t);b.setAttribute('aria-pressed',F.types.has(b.dataset.t))}else if(b.id==='fClear'){F={q:F.q,range:'21',dir:'all',types:new Set(),flag:false,big:false};$('#fFlag').checked=false;$('#fBig').checked=false;document.querySelectorAll('#fTypesF button').forEach(x=>x.setAttribute('aria-pressed','false'))}page=0;renderAct()});
-$('#fFlag').addEventListener('change',()=>{F.flag=$('#fFlag').checked;page=0;renderAct()});$('#fBig').addEventListener('change',()=>{F.big=$('#fBig').checked;page=0;renderAct()});
-$('#selClr').addEventListener('click',()=>{sel.clear();renderAct()});
-$('#selCopy').addEventListener('click',async()=>{const rows=[...sel.values()].sort((a,b)=>b.i-a.i||a.t.localeCompare(b.t));const csv='Date,Symbol,Type,Return %,Price,Impact,Abnormal\n'+rows.map(x=>[dfmt(x.d),x.t,'"'+x.ty+'"',(x.r*100).toFixed(2),x.p.toFixed(4),x.imp.toFixed(0),x.f?'yes':'no'].join(',')).join('\n');try{await navigator.clipboard.writeText(csv);$('#selCopy').textContent='Copied'}catch(e){$('#selCopy').textContent='Copy blocked'}setTimeout(()=>$('#selCopy').textContent='Copy as CSV',1800)});
-
-/* reports */
-function renderRep(){const p=R.port,[b]=bandOf(R.score),A=R.assets,cf=Math.round(S.opt.conf*100);const big=[...A].sort((x,y)=>y.w-x.w)[0],risky=[...A].sort((x,y)=>y.vol-x.vol)[0];
-  const k=A.length;let div=null;if(k>1){div=A.map((a,i)=>({a,c:R.C[i].reduce((s2,c,j)=>j===i?s2:s2+c,0)/(k-1)})).sort((x,y)=>x.c-y.c)[0]}
-  const LA=[];A.forEach(a=>a.an.forEach(m=>LA.push({t:a.t,d:R.dates[m.i+1],r:Math.exp(m.r)-1})));LA.sort((x,y)=>y.d-x.d);
-  const sc=SCN['2008 financial crisis'].v;let crash=0;A.forEach(a=>crash+=a.w*sc[typeOf(a.t)]/100);
-  const li=[`Largest holding: ${label(big.t)} at ${pct(big.w,0)} of the portfolio.`,`Most volatile holding: ${label(risky.t)}, swinging about ${pct(risky.vol)} a year.`];
-  if(div)li.push(`Best diversifier: ${label(div.a.t)}, with an average correlation of ${div.c.toFixed(2)} to the rest.`);
-  if(R.bench)li.push(`Benchmark: ${label(R.bench.t)} returned ${R.bench.ret>=0?'+':''}${pct(R.bench.ret)} against your ${R.port.ret>=0?'+':''}${pct(R.port.ret)}.`);
-  li.push(`A repeat of the 2008 financial crisis would change the portfolio by about ${crash>=0?'+':'−'}${pct(Math.abs(crash))}, or ${crash>=0?'+':'−'}${inr(Math.abs(crash*S.val))}.`);
-  $('#rep').innerHTML=`<p><b>Risk score ${R.score}/100, ${b} risk.</b> Based on ${A.length} holdings over the last ${R.years} year${R.years>1?'s':''} (${fd(R.dates[0])} to ${fd(R.dates[R.dates.length-1])}).</p><p>Annualized volatility is ${pct(p.vol)}. The worst fall was −${pct(p.mdd)}, from ${fd(R.dates[p.peak])} to ${fd(R.dates[p.trough])}. On 1 day in ${Math.round(1/(1-S.opt.conf))}, the portfolio can lose ${pct(p.var,2)} or more, about ${esc(inr(p.var*S.val))} on ${esc(inr(S.val))} (${cf}% VaR).</p><p>IsolationForest flagged ${LA.length} abnormal drop${LA.length===1?'':'s'} across holdings${LA[0]?`, the latest on ${fd(LA[0].d)} in ${esc(label(LA[0].t))} (${pct(LA[0].r,1)})`:''}.</p><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="demo" style="margin-top:12px">${data.src==='demo'?'Based on simulated demo prices.':'Based on uploaded prices.'} Not financial advice.</p>`;
-  const v=R.port.norm,plr=v.slice(1).map((x,i)=>Math.log(x/v[i])),mp=mean(plr),vp=plr.reduce((s2,x)=>s2+(x-mp)**2,0);
-  const cs=A.map(a=>{const ma=mean(a.lr);let c=0;for(let i=0;i<plr.length;i++)c+=(a.lr[i]-ma)*(plr[i]-mp);return{a,s:vp?a.w*c/vp:0}}).sort((x,y)=>y.s-x.s);const mx=Math.max(...cs.map(x=>Math.max(x.s,x.a.w)),.01);
-  $('#contrib').innerHTML=cs.map(({a,s:sh})=>`<div class="crow"><span class="t">${esc(label(a.t))}</span><div class="bar"><b style="width:${(a.w/mx*100).toFixed(1)}%"></b><i style="width:${(Math.max(0,sh)/mx*100).toFixed(1)}%"></i></div><span class="n">${Math.round(sh*100)===0?'0':Math.round(sh*100)}% of risk</span></div>`).join('')+'<p class="demo" style="margin-top:8px">Violet bar: share of risk. Grey bar behind: share of money.</p>'}
-$('#repCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#rep').innerText);$('#repCopy').textContent='Copied'}catch(e){$('#repCopy').textContent='Copy blocked'}setTimeout(()=>$('#repCopy').textContent='Copy report',1800)});
-/* active nav */
-const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('.pl').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
-['features','analyze','scenarios','metrics','pricing'].forEach(id=>navObs.observe(document.getElementById(id)));
-const ro=new ResizeObserver(()=>{drawPrice();drawDD();drawMini();drawDC()});ro.observe($('#dc'));ro.observe($('#pc'));ro.observe($('#dd'));ro.observe($('#mini'));
-
-renderHolds();renderPeriod();renderOpts();renderList();
-$('#fTypes').innerHTML=Object.keys(CLASSES).map(c=>`<span>${c}</span>`).join('');
-run();renderUser();route();
-}
-</script>
+<script src="./vendor/chart.umd.min.js"></script>
+<script src="./js/demo-data.js"></script>
+<script src="./js/demo.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/pages.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/auth.js"></script>
 </body>
 </html>
