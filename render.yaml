@@ -1,0 +1,24 @@
+# Render.com blueprint: New > Blueprint, pick this repo, and Render reads this file.
+services:
+  - type: web
+    name: risksight
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers lets the app see Render's HTTPS, so the sign-in cookie is marked Secure.
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ALLOW_DEMO_DATA
+        value: "true"
+      - key: BENCHMARK_TICKER
+        value: "^NSEI"
+      - key: SESSION_DAYS
+        value: "30"
+      # Enter these two in the Render dashboard (never commit them).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
