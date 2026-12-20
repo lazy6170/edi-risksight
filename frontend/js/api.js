@@ -20,7 +20,13 @@ const API = {
       const err = new Error(`Too many requests. Please wait ${wait || 'a few'} seconds and try again.`); err.status = 429;
       throw err;
     }
-    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+    if ([502, 503, 504].includes(res.status)) {
+      // Hosted setup (Vercel page + Render API): the free Render server sleeps and takes about a minute to wake.
+      const err = new Error('The server is waking up (this takes about a minute on the free plan). Please try again shortly.');
+      err.status = res.status;
+      throw err;
+    }
+    const isJson =(res.headers.get('content-type') || '').includes('application/json');
     const body = isJson ? await res.json() : await res.text();
     if (!res.ok) {
       let msg = body && body.detail ? body.detail : `Request failed (${res.status})`;
