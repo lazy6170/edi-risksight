@@ -300,7 +300,8 @@ def save_state(body: StateIn, user: User):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "benchmark": BENCHMARK_TICKER, "app_version": "1.5 (Render-ready)"}
+    return {"status": "ok", "benchmark": BENCHMARK_TICKER, "app_version": "1.6 (Postgres-ready)",
+            "database": "postgres" if database.IS_POSTGRES else "sqlite"}
 
 
 @app.get("/api/settings")

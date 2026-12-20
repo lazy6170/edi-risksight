@@ -89,7 +89,8 @@ def test_refresh_pid_zero_is_404_and_does_not_clear_cache(ctx):
 def test_clear_cache_empty_list_changes_nothing(ctx):
     ds, db = ctx["ds"], ctx["db"]
     with db.db() as conn:
-        conn.execute("INSERT OR REPLACE INTO fetch_log (ticker, fetched_at, source) VALUES ('ZZZ.NS', '2030-01-01T00:00:00+00:00', 'yahoo')")
+        conn.execute("DELETE FROM fetch_log WHERE ticker='ZZZ.NS'")
+        conn.execute("INSERT INTO fetch_log (ticker, fetched_at, source) VALUES ('ZZZ.NS', '2030-01-01T00:00:00+00:00', 'yahoo')")
     assert ds.clear_cache([]) == 0
     with db.db() as conn:
         assert conn.execute("SELECT fetched_at FROM fetch_log WHERE ticker='ZZZ.NS'").fetchone()[0].startswith("2030")
@@ -175,6 +176,8 @@ def test_csv_export_endpoint(ctx):
 # ---------- 3. database and caches ----------
 
 def test_sqlite_uses_wal_and_timeout(ctx):
+    if ctx["db"].IS_POSTGRES:
+        pytest.skip("SQLite settings; this run uses PostgreSQL (DATABASE_URL)")
     conn = ctx["db"].connect()
     try:
         assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"

@@ -1,14 +1,22 @@
-"""SQLite database: table definitions and small helper functions.
+"""Database: table definitions and small helper functions.
 
-We use Python's built-in sqlite3 module so there is nothing extra to install.
-The database file is created automatically the first time the server starts.
+Two backends, same code everywhere else:
+- SQLite (default, on your PC): Python's built-in sqlite3, the file is created on first start.
+- PostgreSQL (hosted, e.g. a free Neon database): used when DATABASE_URL is set. Data then
+  survives restarts and redeploys of the web server (Render's free disk does not).
+The rest of the app writes SQLite-style SQL with ? placeholders; _PgConn translates it.
 """
+import atexit
 import json
+import re
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from .config import DATABASE_PATH, DEFAULT_SETTINGS
+from .config import DATABASE_PATH, DATABASE_URL, DEFAULT_SETTINGS
+
+IS_POSTGRES = bool(DATABASE_URL)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -117,6 +125,98 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _pg_schema() -> str:
+    """The SQLite schema in PostgreSQL types (REAL would be 4-byte floats in PostgreSQL)."""
+    out = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+    return re.sub(r"\bREAL\b", "DOUBLE PRECISION", out)
+
+
+class _Row(dict):
+    """A dict row that, like sqlite3.Row, can also be read by position: row[0]."""
+    def __getitem__(self, k):
+        if isinstance(k, int):
+            return list(self.values())[k]
+        return super().__getitem__(k)
+
+
+def _row_factory(cursor):
+    names = [c.name for c in cursor.description] if cursor.description else []
+    return lambda values: _Row(zip(names, values))
+
+
+_INSERT_TABLE = re.compile(r"^\s*INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+(\w+)", re.I)
+_ID_TABLES = {"portfolios", "assets", "analysis_history", "reports"}
+
+
+def _to_pg(sql: str) -> str:
+    """SQLite-style SQL -> PostgreSQL: ? -> %s (and a literal % -> %%), INSERT OR IGNORE -> ON CONFLICT DO NOTHING."""
+    sql = sql.replace("%", "%%").replace("?", "%s")
+    if re.match(r"^\s*INSERT\s+OR\s+IGNORE\s+", sql, re.I):
+        sql = re.sub(r"^\s*INSERT\s+OR\s+IGNORE\s+", "INSERT ", sql, flags=re.I) + " ON CONFLICT DO NOTHING"
+    return sql
+
+
+class _PgCursor:
+    def __init__(self, cur, lastrowid=None):
+        self._cur, self.lastrowid = cur, lastrowid
+
+    @property
+    def rowcount(self):
+        return self._cur.rowcount
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    def __iter__(self):
+        return iter(self._cur.fetchall())
+
+
+class _PgConn:
+    """Wraps a psycopg connection so it behaves like the sqlite3 connection the app expects."""
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, params=()):
+        m = _INSERT_TABLE.match(sql)
+        want_id = bool(m) and m.group(1).lower() in _ID_TABLES and "RETURNING" not in sql.upper()
+        q = _to_pg(sql) + (" RETURNING id" if want_id else "")
+        cur = self._conn.cursor(row_factory=_row_factory)
+        cur.execute(q, tuple(params))
+        last = cur.fetchone()["id"] if want_id else None
+        return _PgCursor(cur, last)
+
+    def executemany(self, sql, seq):
+        cur = self._conn.cursor()
+        cur.executemany(_to_pg(sql), [tuple(p) for p in seq])
+        return _PgCursor(cur)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+
+_pool = None
+_pool_lock = threading.Lock()
+
+
+def _get_pool():
+    """A few reusable connections: opening a new one to a hosted database for every request is slow."""
+    global _pool
+    with _pool_lock:
+        if _pool is None:
+            from psycopg_pool import ConnectionPool
+            _pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=5, open=True,
+                                   check=ConnectionPool.check_connection,   # free databases sleep and drop idle connections
+                                   kwargs={"autocommit": False})
+            atexit.register(_pool.close)
+        return _pool
+
+
 def connect() -> sqlite3.Connection:
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     # timeout: wait up to 30 s for another request's write instead of failing with "database is locked".
@@ -132,6 +232,10 @@ def connect() -> sqlite3.Connection:
 @contextmanager
 def db():
     """Use as: `with db() as conn:` — commits on success, rolls back on error."""
+    if IS_POSTGRES:
+        with _get_pool().connection() as raw:   # the pool commits on success and rolls back on error
+            yield _PgConn(raw)
+        return
     conn = connect()
     try:
         yield conn
@@ -144,6 +248,11 @@ def db():
 
 
 def init_db() -> None:
+    if IS_POSTGRES:
+        with db() as conn:
+            conn._conn.execute(_pg_schema())   # several statements, no parameters
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_portfolios_user ON portfolios(user_id)")
+        return
     with db() as conn:
         # Databases created before sign-in existed have no portfolios.user_id: add it.
         if conn.execute("SELECT name FROM sqlite_master WHERE name='portfolios'").fetchone():
