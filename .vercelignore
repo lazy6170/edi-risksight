@@ -1,0 +1,10 @@
+backend/
+tests/
+docs/
+data/
+.env
+*.py
+requirements.txt
+run.bat
+run.sh
+render.yaml

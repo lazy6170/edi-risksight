@@ -8,7 +8,7 @@ EDI project (CS-DS-A, Group 7, AY 2026-27). Risk score (0-100), volatility, max 
 |---|---|---|
 | App demo with sample data (same look as the real app) | `docs/` | GitHub Pages: https://lazy6170.github.io/edi-risksight/ |
 | Original landing page | `docs/landing/` | GitHub Pages: https://lazy6170.github.io/edi-risksight/landing/ |
-| Full app (FastAPI + SQLite, login, live prices, PDF/CSV) | `backend/`, `frontend/` | Your PC, or Render |
+| Full app (FastAPI + SQLite, login, live prices, PDF/CSV) | `backend/`, `frontend/` | Your PC, Render, or Vercel (page) + Render (API) |
 
 GitHub Pages only serves static files, so the Python backend cannot run there.
 
@@ -19,7 +19,8 @@ Install Python 3.12, copy `.env.example` to `.env` and fill it in, then double-c
 
 ## Host the full app online
 
-See [RENDER-DEPLOY.md](RENDER-DEPLOY.md) (free plan, uses `render.yaml`).
+- Everything on Render: [RENDER-DEPLOY.md](RENDER-DEPLOY.md) (free plan, uses `render.yaml`).
+- Page on Vercel, API on Render: [VERCEL-RENDER-DEPLOY.md](VERCEL-RENDER-DEPLOY.md) (uses `vercel.json`).
 
 ## Tests
 
