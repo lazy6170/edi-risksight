@@ -17,7 +17,10 @@ services:
         value: "^NSEI"
       - key: SESSION_DAYS
         value: "30"
-      # Enter these two in the Render dashboard (never commit them).
+      # Enter these in the Render dashboard (never commit them).
+      # DATABASE_URL: your Neon connection string, so accounts and portfolios survive restarts.
+      - key: DATABASE_URL
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

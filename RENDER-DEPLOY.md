@@ -9,6 +9,7 @@
 
 ## Things to know about the free plan
 - The app sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
-- The disk is temporary. Accounts and portfolios (the SQLite file) are wiped on every redeploy or restart.
-  For data that lasts, use a paid instance with a persistent disk mounted at `/opt/render/project/src/data`.
+- The disk is temporary. Without `DATABASE_URL`, accounts and portfolios (the SQLite file) are wiped on every
+  redeploy or restart. For data that lasts, set `DATABASE_URL` to a free Neon PostgreSQL connection string
+  (steps in VERCEL-RENDER-DEPLOY.md, step 0).
 - Every push to `main` redeploys automatically.

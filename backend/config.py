@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
 DATABASE_PATH = ROOT / os.getenv("DATABASE_PATH", "data/riskapp.db")
+# Set this (e.g. a free Neon PostgreSQL URL) to keep data in PostgreSQL instead of the SQLite file.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 ALLOW_DEMO_DATA = os.getenv("ALLOW_DEMO_DATA", "true").lower() in ("1", "true", "yes")
 BENCHMARK_TICKER = os.getenv("BENCHMARK_TICKER", "^NSEI")
 FRONTEND_DIR = ROOT / "frontend"
