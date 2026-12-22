@@ -1,4 +1,5 @@
 # RiskSight: AI-Based Portfolio Risk Analysis
+# Arnav
 
 EDI project (CS-DS-A, Group 7, AY 2026-27). Risk score (0-100), volatility, max drawdown, 95% VaR, correlation and crash-date detection (IsolationForest), with live NSE/BSE prices.
 
