@@ -96,12 +96,12 @@
     if (window.toast) toast('Downloads need the full app. Run it with run.bat to get PDF and CSV files.', true);
   }, true);
 
-  // A thin ribbon so nobody mistakes the demo for real prices.
+  // A flat top notice so nobody mistakes the demo for real prices without overlapping content.
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div');
-    b.textContent = 'Demo on GitHub Pages: sample prices, nothing is saved. Any email and password signs you in.';
-    b.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:999px;'
-      + 'background:#6d5bff;color:#fff;font:500 12px Geist,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;max-width:92vw;text-align:center';
-    document.body.appendChild(b);
+    b.textContent = 'Demo mode: sample prices are shown and changes are not saved. Any email and password signs in.';
+    b.style.cssText = 'width:100%;padding:8px 16px;border-bottom:1px solid #212c3c;'
+      + 'background:#111822;color:#92a0b3;font:400 12.5px/1.4 Geist,system-ui,sans-serif;text-align:center;';
+    document.body.prepend(b);
   });
 })();

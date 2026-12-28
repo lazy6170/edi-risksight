@@ -104,7 +104,7 @@ function renderStatus(A) {
 
 // ---------- router: #dashboard, #portfolio, ... ----------
 const TITLES = { dashboard: 'Dashboard', portfolio: 'Portfolio', risk: 'Risk Analysis', market: 'Market Overview',
-  anomalies: 'Anomaly Detection', forecast: 'Forecasting', reports: 'Reports', settings: 'Settings' };
+  anomalies: 'Price Alerts', forecast: 'Market Outlook', reports: 'Reports', settings: 'Settings' };
 let routeToken = 0;
 
 // Async pages call routeGuard() first and check alive() after every await, so a slow

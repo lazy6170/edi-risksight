@@ -3,83 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RiskSight · Portfolio risk analysis</title>
+<title>RiskSight — Portfolio Risk &amp; Market Monitoring</title>
+<meta name="description" content="Track portfolio volatility, Value at Risk, maximum drawdown, market trends, and unusual price drops across your NSE and BSE holdings.">
+<meta property="og:title" content="RiskSight — Portfolio Risk &amp; Market Monitoring">
+<meta property="og:description" content="Track portfolio volatility, drawdown, Value at Risk, market trends, and sharp price-drop alerts for Indian equity portfolios.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RiskSight — Portfolio Risk &amp; Market Monitoring">
+<meta name="twitter:description" content="Portfolio risk monitoring, market trends, and unusual price-drop alerts.">
+<meta name="theme-color" content="#0a0e14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%236d5bff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23111822' stroke='%23212c3c' stroke-width='1.5'/%3E%3Cpath d='M5 18l5-5 4 3 4-7 5 4' fill='none' stroke='%2310b981' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='9' r='2' fill='%2310b981'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/css/styles.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- 1) Session check: shown first, so the dashboard never flashes before we know who is signed in -->
-<div class="boot" id="boot" role="status"><span class="spin" aria-hidden="true"></span>Checking your session…</div>
+<!-- 1) Session check -->
+<div class="boot" id="boot" role="status"><span class="spin" aria-hidden="true"></span>Checking session…</div>
 
-<!-- 2) Public homepage + sign in / create account (Google or email and password) -->
+<!-- 2) Public homepage + authentication -->
 <main class="landing" id="login" hidden>
-  <header class="lnav">
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#6d5bff"/><path d="M6 19l5-6 4 4 4-7 5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RiskSight</div>
-    <nav class="lnav-links" aria-label="Homepage">
-      <button class="linklike" data-scroll="features">Features</button>
-      <button class="linklike" data-scroll="about">About</button>
-    </nav>
-    <div class="lnav-cta">
-      <button class="btn" data-auth="signin">Sign in</button>
-      <button class="btn pri" data-auth="signup">Create account</button>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div class="hero-copy split-info">
-      <span class="pill">AI-based portfolio risk analysis · NSE and BSE</span>
-      <h1>Know how risky your portfolio really is, before the market tells you.</h1>
-      <p class="lead">RiskSight reads years of price history for your stocks, ETFs and indices, measures their volatility, spots unusual price drops with machine learning and turns it all into one clear risk score.</p>
-      <div class="hero-btns">
-        <button class="btn pri lg" data-auth="signup">Get started free</button>
-        <button class="btn lg" data-scroll="features">See what it measures</button>
+  <div class="lnav-wrap">
+    <header class="lnav">
+      <a class="brand" href="#login">
+        <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="5.25" fill="#111822" stroke="#2d3b4f" stroke-width="1.5"/>
+          <path d="M5.5 18.5l4.5-4.5 3.5 3 4.5-7 4.5 3.5" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="18" cy="10" r="1.8" fill="#10b981"/>
+        </svg>
+        RiskSight
+      </a>
+      <nav class="lnav-links" aria-label="Homepage">
+        <button class="linklike" type="button" data-scroll="features">Capabilities</button>
+        <button class="linklike" type="button" data-scroll="about">About</button>
+      </nav>
+      <div class="lnav-cta">
+        <button class="linklike" type="button" data-auth="signin">Sign in</button>
+        <button class="btn pri" type="button" data-auth="signup">Create account</button>
       </div>
-      <div class="preview" aria-label="Example of the RiskSight dashboard (sample numbers)">
-        <div class="preview-h"><span>Portfolio risk</span><span class="chip">Example</span></div>
+    </header>
+  </div>
+
+  <section class="landing-section hero">
+    <div class="hero-copy">
+      <div class="hero-header">
+        <h1>Monitor portfolio risk, market trends, and sharp price drops.</h1>
+        <p class="lead">Track your NSE and BSE holdings in one view—with clear volatility metrics, drawdown limits, daily risk exposure, and alerts when a position moves unusually fast.</p>
+      </div>
+
+      <div class="preview" aria-label="Sample RiskSight portfolio dashboard preview">
+        <div class="preview-h">
+          <span>Portfolio overview · Nifty 50 benchmark</span>
+          <span class="preview-label">Sample data</span>
+        </div>
         <div class="preview-body">
           <svg class="gauge" viewBox="0 0 120 70" aria-hidden="true">
-            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10" stroke-linecap="round"/>
-            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="91"/>
-            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#3ccf86"/><stop offset=".6" stop-color="#f5b544"/><stop offset="1" stop-color="#ff6369"/></linearGradient></defs>
+            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="#212c3c" stroke-width="8" stroke-linecap="butt"/>
+            <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="#d99b26" stroke-width="8" stroke-linecap="butt" stroke-dasharray="157" stroke-dashoffset="91"/>
             <text x="60" y="56" text-anchor="middle" class="gauge-n">42</text>
           </svg>
-          <div class="preview-score"><b>Medium risk</b><span>Score 42 of 100</span></div>
+          <div class="preview-score">
+            <b>Medium risk</b>
+            <span>Composite score 42 / 100</span>
+          </div>
         </div>
         <svg class="preview-spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="sf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(109,91,255,.35)"/><stop offset="1" stop-color="rgba(109,91,255,0)"/></linearGradient></defs>
-          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12 L300 60 L0 60Z" fill="url(#sf)"/>
-          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12" fill="none" stroke="#6d5bff" stroke-width="2"/>
-          <circle cx="200" cy="38" r="4" fill="#ff6369"/>
+          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12 L300 60 L0 60Z" fill="rgba(16,185,129,0.09)"/>
+          <path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 26 L180 18 L200 38 L220 33 L240 24 L260 20 L280 14 L300 12" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="200" cy="38" r="3.5" fill="#ef4444" stroke="#111822" stroke-width="1.5"/>
         </svg>
         <div class="preview-metrics">
-          <div><span>Volatility</span><b class="mono">18.4%</b></div>
-          <div><span>95% VaR</span><b class="mono">−1.9%</b></div>
-          <div><span>Max drawdown</span><b class="mono">−14.2%</b></div>
+          <div><span>Annual volatility</span><b class="mono">18.4%</b></div>
+          <div><span>1-day downside (95%)</span><b class="mono down">−1.9%</b></div>
+          <div><span>Max drawdown</span><b class="mono down">−14.2%</b></div>
+        </div>
+        <div class="preview-rows">
+          <div class="preview-row">
+            <div><b>RELIANCE.NS</b><small>Energy &amp; Telecom · 24.5%</small></div>
+            <span class="mono up">+1.42%</span>
+            <span class="tag Low">Low</span>
+          </div>
+          <div class="preview-row">
+            <div><b>TCS.NS</b><small>IT Services · 21.0%</small></div>
+            <span class="mono down">−2.18%</span>
+            <span class="tag Medium">Medium</span>
+          </div>
+          <div class="preview-row">
+            <div><b>HDFCBANK.NS</b><small>Banking · 19.5%</small></div>
+            <span class="mono up">+0.65%</span>
+            <span class="tag Low">Low</span>
+          </div>
         </div>
       </div>
-      <ul class="hero-points">
-        <li>Track NSE and BSE stocks, ETFs, gold and indices in rupees</li>
-        <li>Machine learning flags unusual price drops, like the red dot above</li>
-        <li>Your portfolios stay private to your account</li>
-      </ul>
+
+      <div class="hero-btns">
+        <button class="btn pri lg" type="button" data-auth="signup">Open dashboard</button>
+        <button class="linklike" type="button" data-scroll="features">Explore capabilities</button>
+      </div>
     </div>
 
     <div class="login-card" id="authCard">
       <div class="tabs" role="tablist" aria-label="Sign in or create an account">
-        <button role="tab" id="tabSignin" aria-selected="true" data-mode="signin">Sign in</button>
-        <button role="tab" id="tabSignup" aria-selected="false" data-mode="signup">Create account</button>
+        <button role="tab" type="button" id="tabSignin" aria-selected="true" data-mode="signin">Sign in</button>
+        <button role="tab" type="button" id="tabSignup" aria-selected="false" data-mode="signup">Create account</button>
       </div>
-      <h2 id="authTitle">Welcome back</h2>
-      <p class="mute" id="authSub">Sign in to see your portfolios and pick up where you left off.</p>
+      <div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSub" style="margin-top:4px">Sign in to access your portfolios and risk alerts.</p>
+      </div>
       <button class="btn gbtn" id="googleBtn" type="button">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         <span>Continue with Google</span>
       </button>
       <p class="login-note" id="googleNote" hidden></p>
-      <div class="or"><span>or use your email</span></div>
+      <div class="or"><span>or use email</span></div>
       <form id="authForm" novalidate>
         <label class="fld" id="nameFld" hidden><span>Name</span><input id="authName" name="name" autocomplete="name" maxlength="60"></label>
         <label class="fld"><span>Email</span><input id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254"></label>
@@ -87,88 +126,131 @@
           <span class="pw"><input id="authPassword" name="password" type="password" autocomplete="current-password" required maxlength="128">
           <button type="button" class="linklike" id="pwToggle" aria-label="Show password">Show</button></span>
         </label>
-        <p class="login-note" id="pwHint" hidden>At least 8 characters. A short phrase is easiest to remember.</p>
+        <p class="login-note" id="pwHint" hidden>At least 8 characters.</p>
         <button class="btn pri lg" id="authSubmit" type="submit">Sign in</button>
       </form>
       <div class="banner err" id="loginErr" role="alert" hidden></div>
-      <p class="login-note">Passwords are stored only as salted scrypt hashes. With Google, you pick which account to use each time.</p>
+      <p class="login-note">Your portfolios and preferences stay private to your account.</p>
     </div>
   </section>
 
-  <section class="lsec" id="features">
-    <h2>Everything you need to judge portfolio risk</h2>
-    <p class="mute">Add your holdings by amount, quantity or weight. RiskSight downloads the prices and does the maths.</p>
+  <section class="landing-section lsec" id="features">
+    <div class="lsec-head">
+      <h2>Built for disciplined portfolio monitoring</h2>
+      <p class="mute">Add positions by investment amount, share count, or target weight. RiskSight updates prices and highlights where risk is concentrated.</p>
+    </div>
     <div class="feat-grid">
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg></span><h3>One risk score, 0 to 100</h3><p>Volatility, drawdown, Value at Risk and beta are combined into a single Low, Medium or High score you can track over time.</p></article>
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-5 3 3 4-7 3 4"/></svg></span><h3>Volatility, VaR and drawdown</h3><p>Annualised volatility, 95% VaR and CVaR, maximum drawdown, Sharpe ratio and beta against the Nifty 50, with a correlation heatmap of your holdings.</p></article>
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg></span><h3>Price drop detection</h3><p>Z-scores, sharp multi-day drops and a scikit-learn Isolation Forest flag unusual days, so past crashes and recent shocks stand out.</p></article>
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l4-4 3 2 4-5"/><path d="M14 7l3-2" stroke-dasharray="2 2"/></svg></span><h3>Volatility forecasting</h3><p>A GARCH model projects volatility for the coming weeks and estimates the chance of a significant fall.</p></article>
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6 12l2-3 2 2 3-4"/></svg></span><h3>Live market overview</h3><p>Nifty 50, Sensex, Bank Nifty, gold, silver and USD/INR with intraday charts, refreshed every 30 seconds from Yahoo Finance.</p></article>
-      <article class="feat"><span class="feat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg></span><h3>Reports you can share</h3><p>Download a PDF risk report or CSV exports of holdings, metrics, anomalies and prices for any portfolio.</p></article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg>
+          <h3>Unified risk rating</h3>
+        </div>
+        <p>Combines price swings, worst-day loss, drawdown depth, and short-term drop likelihood into one clear 0–100 Low, Medium, or High rating.</p>
+      </article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v10h14"/><path d="M6 12l3-3 3 2 4-5"/></svg>
+          <h3>Downside &amp; correlation view</h3>
+        </div>
+        <p>See peak-to-trough drawdowns, 95% daily downside exposure, sensitivity to the Nifty 50, and which holdings move together during sell-offs.</p>
+      </article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l7 13H3L10 3z"/><path d="M10 9v3M10 14h.01"/></svg>
+          <h3>Unusual move alerts</h3>
+        </div>
+        <p>Automatically flags sudden single-day drops and abnormal swings on each holding’s chart, with severity ratings and plain-English explanations.</p>
+      </article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 14h4l3-6 3 4h4"/><path d="M14 6h3v3"/></svg>
+          <h3>Short-term volatility outlook</h3>
+        </div>
+        <p>Estimates expected market swings over the next five trading days and gauges the current likelihood of a significant pullback.</p>
+      </article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14"/></svg>
+          <h3>Live market watch</h3>
+        </div>
+        <p>Follow Nifty 50, Sensex, Bank Nifty, gold, silver, and USD/INR with intraday charts and quick lookup for any NSE or BSE symbol.</p>
+      </article>
+      <article class="feat">
+        <div class="feat-head">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h4M8 13h4"/></svg>
+          <h3>Exportable risk reports</h3>
+        </div>
+        <p>Download clean PDF summaries and CSV spreadsheets of holdings, risk metrics, alerts, and historical prices whenever you need them.</p>
+      </article>
     </div>
   </section>
 
-  <section class="lsec about" id="about">
-    <div>
+  <section class="landing-section lsec about" id="about">
+    <div class="about-copy">
       <h2>About RiskSight</h2>
-      <p>RiskSight is a student project, "AI-Based Portfolio Risk Analysis Using Historical Volatility and Price Drop Detection". It brings together classic risk measures used by fund managers and machine learning methods for anomaly detection, in a dashboard anyone can use.</p>
-      <p>Prices come from Yahoo Finance through yfinance, in Indian rupees. Analysis runs on your own computer with Python, pandas, scikit-learn and the arch library, and your portfolios are saved privately to your account.</p>
+      <p>RiskSight brings institutional-grade portfolio risk tracking to everyday Indian equity investors. Instead of guessing how exposed a portfolio is during a market pullback, you can review volatility, concentration, and downside risk side by side.</p>
+      <p>Track multiple portfolios in rupees, compare performance directly against the Nifty 50, and adjust alert sensitivity to match your own risk tolerance.</p>
     </div>
     <ul class="checks">
-      <li>Separate, private data for every account</li>
-      <li>Several portfolios per account, each with its own history</li>
-      <li>Adjustable thresholds for drops, Z-scores and Isolation Forest</li>
-      <li>Clearly labelled demonstration data if live prices are unavailable</li>
+      <li>Private portfolios separated by account</li>
+      <li>Multiple watchlists and saved risk history</li>
+      <li>Adjustable alert sensitivity and drop thresholds</li>
+      <li>Clear notices whenever sample market data is shown</li>
     </ul>
   </section>
 
-  <footer class="disclaimer">Disclaimer: RiskSight is a predictive, educational tool. Its risk scores, forecasts and live prices are estimates based on historical and delayed market data, and may be inaccurate. They do not constitute financial advice. Please consult a registered financial adviser before investing.</footer>
+  <div class="disclaimer-wrap">
+    <footer class="disclaimer">RiskSight provides risk estimates and market information for educational purposes only. Prices and forecasts may be delayed or inaccurate and do not constitute investment advice. Consult a registered financial adviser before making trading decisions.</footer>
+  </div>
 </main>
 
-<!-- 3) The app itself, shown only after sign-in -->
+<!-- 3) Authenticated application shell -->
 <div class="layout" id="app" hidden>
-  <!-- LEFT SIDEBAR: each link opens a page (hash routing, see js/app.js) -->
   <aside class="side" id="side" aria-label="Main navigation">
     <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#6d5bff"/><path d="M6 19l5-6 4 4 4-7 5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="5.25" fill="#111822" stroke="#2d3b4f" stroke-width="1.5"/>
+        <path d="M5.5 18.5l4.5-4.5 3.5 3 4.5-7 4.5 3.5" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="18" cy="10" r="1.8" fill="#10b981"/>
+      </svg>
       RiskSight
     </div>
-    <p class="grp">General</p>
-    <a class="nav" href="#dashboard" data-page="dashboard"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.3"/><rect x="11" y="3" width="6" height="6" rx="1.3"/><rect x="3" y="11" width="6" height="6" rx="1.3"/><rect x="11" y="11" width="6" height="6" rx="1.3"/></svg>Dashboard</a>
-    <a class="nav" href="#portfolio" data-page="portfolio"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="14" height="10" rx="2"/><path d="M7 6V4h6v2"/></svg>Portfolio</a>
-    <a class="nav" href="#risk" data-page="risk"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg>Risk Analysis</a>
-    <a class="nav" href="#market" data-page="market"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 15l4-5 3 3 4-7 3 4"/></svg>Market Overview</a>
-    <a class="nav" href="#anomalies" data-page="anomalies"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg>Anomaly Detection<span class="badge" id="anomBadge" hidden></span></a>
-    <a class="nav" href="#forecast" data-page="forecast"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 14l4-4 3 2 4-5"/><path d="M14 7l3-2" stroke-dasharray="2 2"/></svg>Forecasting</a>
-    <a class="nav" href="#reports" data-page="reports"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg>Reports</a>
-    <p class="grp">Workspace</p>
-    <a class="nav" href="#settings" data-page="settings"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M4.3 15.7l2.1-2.1M13.6 6.4l2.1-2.1"/></svg>Settings</a>
+    <p class="grp">Overview</p>
+    <a class="nav" href="#dashboard" data-page="dashboard"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>Dashboard</a>
+    <a class="nav" href="#portfolio" data-page="portfolio"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="14" height="10" rx="1.5"/><path d="M7 6V4h6v2"/></svg>Portfolio</a>
+    <a class="nav" href="#risk" data-page="risk"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/></svg>Risk Analysis</a>
+    <a class="nav" href="#market" data-page="market"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-5 3 3 4-7 3 4"/></svg>Market Overview</a>
+    <a class="nav" href="#anomalies" data-page="anomalies"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 3a4 4 0 0 1 4 4v3l2 3H4l2-3V7a4 4 0 0 1 4-4zM8 16a2 2 0 0 0 4 0"/></svg>Price Alerts<span class="badge" id="anomBadge" hidden></span></a>
+    <a class="nav" href="#forecast" data-page="forecast"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 14l4-4 3 2 4-5"/><path d="M14 7l3-2" stroke-dasharray="2 2"/></svg>Market Outlook</a>
+    <a class="nav" href="#reports" data-page="reports"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg>Reports</a>
+    <p class="grp">Account</p>
+    <a class="nav" href="#settings" data-page="settings"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M4.3 15.7l2.1-2.1M13.6 6.4l2.1-2.1"/></svg>Settings</a>
     <div class="user" id="userCard">
       <img class="avatar" id="userPic" alt="" referrerpolicy="no-referrer" hidden>
       <span class="avatar initials" id="userInitials" aria-hidden="true"></span>
       <div class="who"><b id="userName"></b><span id="userEmail"></span></div>
-      <button class="btn sq" id="logoutBtn" title="Log out" aria-label="Log out"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M13 14l4-4-4-4M17 10H8"/></svg></button>
+      <button class="btn sq" id="logoutBtn" type="button" title="Log out" aria-label="Log out"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M13 14l4-4-4-4M17 10H8"/></svg></button>
     </div>
-    <div class="foot" id="sideFoot">Data: Yahoo Finance via yfinance.<br>Educational tool, not financial advice.</div>
+    <div class="foot" id="sideFoot">Educational market risk tool.<br>Not investment advice.</div>
   </aside>
 
   <div class="main">
     <header class="topbar">
-      <button class="btn sq burger" id="burger" aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button class="btn sq burger" id="burger" type="button" aria-label="Open menu"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       <h1 id="pageTitle">Dashboard</h1>
       <select id="pfSelect" aria-label="Portfolio"></select>
       <div class="seg" id="periodSeg" role="group" aria-label="Analysis period">
-        <button data-p="1y">1Y</button><button data-p="2y">2Y</button><button data-p="3y">3Y</button><button data-p="5y">5Y</button>
+        <button type="button" data-p="1y">1Y</button><button type="button" data-p="2y">2Y</button><button type="button" data-p="3y">3Y</button><button type="button" data-p="5y">5Y</button>
       </div>
-      <span class="pill" id="updated">Not analysed yet</span>
-      <button class="btn sq" id="refreshBtn" aria-label="Download fresh prices and re-run analysis" title="Refresh data"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/></svg></button>
+      <span class="pill" id="updated">Not analyzed yet</span>
+      <button class="btn sq" id="refreshBtn" type="button" aria-label="Refresh prices and update analysis" title="Refresh data"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/></svg></button>
       <div class="progress" id="progress"></div>
     </header>
     <div class="content">
       <div id="banners"></div>
       <div id="page" class="grid" aria-live="polite"></div>
     </div>
-    <footer class="disclaimer">Disclaimer: RiskSight is a predictive tool. Its risk scores, forecasts and live prices are estimates based on historical and delayed market data, and may be inaccurate. They do not constitute financial advice and should not be relied upon as the sole basis for any investment decision. Please consult a registered financial adviser before investing.</footer>
+    <footer class="disclaimer">RiskSight provides risk estimates and market information for educational purposes only. Prices and forecasts may be delayed or inaccurate and do not constitute investment advice. Consult a registered financial adviser before making trading decisions.</footer>
   </div>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>

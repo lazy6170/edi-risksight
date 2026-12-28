@@ -34,8 +34,8 @@ const TIPS = {
   cum: 'Total return over the analysis period, holding today’s quantities throughout.',
   corr: 'Average correlation between holdings. Close to 1 means they move together, so diversification is weak.',
   contrib: 'Risk contribution: share of portfolio volatility coming from each asset. It can be larger than the asset’s weight.',
-  drop: 'Experimental estimate from a logistic-regression model trained on past data only. Not a guarantee.',
-  garch: 'GARCH(1,1) models how volatility clusters: calm follows calm, storms follow storms.',
+  drop: 'Estimated likelihood of a significant 5-day pullback based on past market conditions. Not a guarantee.',
+  garch: 'Estimates how daily price swings are expected to behave over the coming trading days.',
 };
 
 // ---------- toasts and loading bar ----------
@@ -54,22 +54,27 @@ function loading(on) {
 // ---------- charts (Chart.js) ----------
 const charts = {};
 function destroyCharts() { for (const k in charts) { charts[k].destroy(); delete charts[k]; } }
-const VIOLET = '#6d5bff', GRID = 'rgba(255,255,255,.06)', TICK = '#8b88a1';
-const PALETTE = ['#6d5bff', '#3ccf86', '#f5b544', '#4fb6ff', '#ff6fa8', '#a98bff', '#5fe0d0', '#ff9a5a', '#c5d86d', '#e0b3ff', '#9ec5ff', '#ffd37a'];
+const VIOLET = '#10b981', GRID = '#212c3c', TICK = '#92a0b3';
+const PALETTE = ['#10b981', '#3b82f6', '#d99b26', '#14b8a6', '#64748b', '#059669', '#60a5fa', '#eab308', '#2dd4bf', '#94a3b8', '#047857', '#38bdf8'];
 if (window.Chart) {
   Chart.defaults.color = TICK;
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.font.size = 11;
+  Chart.defaults.font.size = 11.5;
   Chart.defaults.plugins.legend.labels.boxWidth = 10;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#1a1d33';
-  Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,.14)';
+  Chart.defaults.plugins.legend.labels.boxHeight = 10;
+  Chart.defaults.plugins.legend.labels.usePointStyle = false;
+  Chart.defaults.plugins.tooltip.backgroundColor = '#1e2938';
+  Chart.defaults.plugins.tooltip.borderColor = '#2d3b4f';
   Chart.defaults.plugins.tooltip.borderWidth = 1;
   Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 6;
+  Chart.defaults.plugins.tooltip.titleColor = '#f2f5f9';
+  Chart.defaults.plugins.tooltip.bodyColor = '#c9d2de';
   Chart.defaults.maintainAspectRatio = false;
 }
 
 function makeChart(id, config) {
-  if (!window.Chart) { const el = document.getElementById(id); if (el) el.parentElement.innerHTML = '<p class="empty">Charts need internet access to load Chart.js.</p>'; return null; }
+  if (!window.Chart) { const el = document.getElementById(id); if (el) el.parentElement.innerHTML = '<p class="empty">Charts require Chart.js to load.</p>'; return null; }
   if (charts[id]) charts[id].destroy();
   const el = document.getElementById(id);
   if (!el) return null;
@@ -77,10 +82,9 @@ function makeChart(id, config) {
   return charts[id];
 }
 
-function gradient(ctx, color = VIOLET) {
-  const g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.clientHeight || 300);
-  g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00');
-  return g;
+// Flat subtle tint fill (no loud glowing gradient)
+function flatFill(color = VIOLET) {
+  return color + '14';
 }
 
 // Line chart with dates on the x axis. series = [{label, data, color, dashed, fill}]
@@ -89,9 +93,9 @@ function lineChart(id, labels, series, yFmt = v => v, extra = {}) {
     type: 'line',
     data: {
       labels, datasets: series.map(s => ({
-        label: s.label, data: s.data, borderColor: s.color || VIOLET, borderWidth: s.width || 2, pointRadius: s.pointRadius ?? 0,
-        pointHoverRadius: 4, tension: .25, borderDash: s.dashed ? [5, 4] : [], spanGaps: true,
-        fill: s.fill ? 'origin' : false, backgroundColor: s.fill ? (c => gradient(c.chart.ctx, s.color || VIOLET)) : (s.color || VIOLET),
+        label: s.label, data: s.data, borderColor: s.color || VIOLET, borderWidth: s.width || 1.75, pointRadius: s.pointRadius ?? 0,
+        pointHoverRadius: 4, tension: 0.15, borderDash: s.dashed ? [4, 4] : [], spanGaps: true,
+        fill: s.fill ? 'origin' : false, backgroundColor: s.fill ? flatFill(s.color || VIOLET) : (s.color || VIOLET),
         type: s.type || 'line', showLine: s.type !== 'scatter', pointBackgroundColor: s.pointColor || s.color,
         order: s.order ?? 1,
       })),
@@ -99,7 +103,7 @@ function lineChart(id, labels, series, yFmt = v => v, extra = {}) {
     options: {
       interaction: { mode: 'index', intersect: false },
       scales: {
-        x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0, callback(v) { const l = this.getLabelForValue(v); return l && l.length === 10 ? dshort(l) + (labels.length > 300 ? " '" + l.slice(2, 4) : '') : l; } } },
+        x: { grid: { display: false }, border: { color: GRID }, ticks: { maxTicksLimit: 7, maxRotation: 0, callback(v) { const l = this.getLabelForValue(v); return l && l.length === 10 ? dshort(l) + (labels.length > 300 ? " '" + l.slice(2, 4) : '') : l; } } },
         y: { grid: { color: GRID }, border: { display: false }, ticks: { callback: yFmt, maxTicksLimit: 6 } },
       },
       plugins: {
@@ -114,19 +118,19 @@ function lineChart(id, labels, series, yFmt = v => v, extra = {}) {
 function doughnut(id, labels, values, fmt = v => v) {
   return makeChart(id, {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: values, backgroundColor: PALETTE, borderColor: '#0c0e18', borderWidth: 2 }] },
-    options: { cutout: '68%', plugins: { legend: { position: 'right', labels: { color: '#cfcce0' } }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmt(c.parsed)}` } } } },
+    data: { labels, datasets: [{ data: values, backgroundColor: PALETTE, borderColor: '#111822', borderWidth: 2 }] },
+    options: { cutout: '70%', plugins: { legend: { position: 'right', labels: { color: '#c9d2de', padding: 10 } }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmt(c.parsed)}` } } } },
   });
 }
 
 function barChart(id, labels, datasets, fmt = v => v, horizontal = true) {
   return makeChart(id, {
     type: 'bar',
-    data: { labels, datasets: datasets.map((d, i) => ({ label: d.label, data: d.data, backgroundColor: d.color || PALETTE[i], borderRadius: 4, maxBarThickness: 18 })) },
+    data: { labels, datasets: datasets.map((d, i) => ({ label: d.label, data: d.data, backgroundColor: d.color || PALETTE[i], borderRadius: 2, maxBarThickness: 16 })) },
     options: {
       indexAxis: horizontal ? 'y' : 'x',
-      scales: { x: { grid: { color: horizontal ? GRID : 'transparent' }, ticks: horizontal ? { callback: fmt } : {} },
-                y: { grid: { color: horizontal ? 'transparent' : GRID }, ticks: horizontal ? {} : { callback: fmt } } },
+      scales: { x: { grid: { color: horizontal ? GRID : 'transparent' }, border: { color: GRID }, ticks: horizontal ? { callback: fmt } : {} },
+                y: { grid: { color: horizontal ? 'transparent' : GRID }, border: { display: false }, ticks: horizontal ? {} : { callback: fmt } } },
       plugins: { legend: { display: datasets.length > 1, align: 'end' }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmt(horizontal ? c.parsed.x : c.parsed.y)}` } } },
     },
   });
@@ -135,7 +139,7 @@ function barChart(id, labels, datasets, fmt = v => v, horizontal = true) {
 function sparkline(id, data, color) {
   return makeChart(id, {
     type: 'line',
-    data: { labels: data.map((_, i) => i), datasets: [{ data, borderColor: color, borderWidth: 1.6, pointRadius: 0, tension: .3, fill: 'origin', backgroundColor: c => gradient(c.chart.ctx, color) }] },
+    data: { labels: data.map((_, i) => i), datasets: [{ data, borderColor: color, borderWidth: 1.5, pointRadius: 0, tension: 0.2, fill: 'origin', backgroundColor: flatFill(color) }] },
     options: { plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } }, animation: false },
   });
 }
